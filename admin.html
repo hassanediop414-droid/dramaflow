@@ -9,23 +9,36 @@
 <section class="view" id="view-media" hidden><div class="view-head"><div><h2>Bibliothèque média</h2><p>Espace prévu pour les affiches, images et visuels des scénarios.</p></div></div><div class="empty"><div>▧</div><h3>Vos visuels seront organisés ici</h3><p>Le stockage et l'envoi des images seront activés avec la base de données.</p></div></section>
 <section class="view" id="view-users" hidden><div class="view-head"><div><h2>Utilisateurs</h2><p>Gestion des comptes et des autorisations.</p></div></div><div class="empty"><div>♙</div><h3>Gestion des membres à connecter</h3><p>Aucun compte utilisateur réel n'est encore configuré.</p></div></section>
 <section class="view" id="view-settings" hidden><div class="view-head"><div><h2>Paramètres</h2><p>Informations générales de la plateforme.</p></div></div><div class="panel settings"><label>Nom de la plateforme<input value="DramasAfrica" readonly></label><label>Site public<input value="https://dramasafrica.onrender.com" readonly></label><label>Langue principale<input value="Français" readonly></label></div></section>
-<footer>© <span id="year"></span> DramasAfrica · Administration</footer></main><script>
-(function(){
+<footer>© <span id="year"></span> DramasAfrica · Administration</footer></main><script type="module">
+(async function(){
   const status=document.getElementById("statusNotice");
-  const authMessage=document.getElementById("authMessage");
-  function diagnostic(text){status.textContent=text;status.style.background="#fff7df";status.style.color="#765b20";}
-  window.addEventListener("error",function(e){diagnostic("Erreur JavaScript : "+(e.message||"erreur inconnue")+" — "+(e.filename||"")+" ligne "+(e.lineno||"?"));});
-  window.addEventListener("unhandledrejection",function(e){const reason=e.reason;diagnostic("Erreur de connexion : "+(reason&&reason.message?reason.message:String(reason)));});
-  document.getElementById("loginForm").addEventListener("submit",function(){diagnostic("Le clic est détecté. Vérification du chargement du module de connexion…");});
-  function load(src, done){
-    const s=document.createElement("script"); s.src=src; s.crossOrigin="anonymous"; s.onload=done;
-    s.onerror=function(){s.remove(); if(src.includes("jsdelivr")) load("https://unpkg.com/@supabase/supabase-js@2",done);
-      else {status.textContent="Impossible de charger le module de connexion. Vérifie ta connexion Internet puis actualise la page."; status.style.background="#fff0f0"; status.style.color="#a33";}};
-    document.body.appendChild(s);
+  function diagnostic(text){
+    status.textContent=text;
+    status.style.background="#fff0f0";
+    status.style.color="#a33";
   }
-  load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",function(){
-    if(!window.supabase || !window.supabase.createClient){status.textContent="Le module Supabase est indisponible.";return;}
-    const app=document.createElement("script"); app.src="admin.js?v=20261214-3"; app.crossOrigin="anonymous"; app.onerror=function(){status.textContent="Le fichier admin.js n'a pas pu être chargé.";status.style.color="#a33";}; document.body.appendChild(app);
+  window.addEventListener("error",function(e){
+    const detail=e.error && e.error.stack ? e.error.stack : (e.message||"Erreur inconnue");
+    diagnostic("Erreur JavaScript : "+detail+" | fichier : "+(e.filename||"inconnu")+" | ligne : "+(e.lineno||"?"));
   });
+  window.addEventListener("unhandledrejection",function(e){
+    const r=e.reason;
+    diagnostic("Erreur asynchrone : "+(r && r.stack ? r.stack : (r && r.message ? r.message : String(r))));
+  });
+  document.getElementById("loginForm").addEventListener("submit",function(){
+    status.textContent="Clic détecté. Initialisation de la connexion…";
+  });
+  try {
+    const module=await import("https://esm.sh/@supabase/supabase-js@2");
+    if(!module || typeof module.createClient!=="function") throw new Error("La fonction createClient est absente du module Supabase.");
+    window.supabase={createClient:module.createClient};
+    const app=document.createElement("script");
+    app.src="admin.js?v=20261214-4";
+    app.onload=function(){status.textContent="Module de connexion chargé. Vous pouvez vous connecter.";};
+    app.onerror=function(){diagnostic("Le fichier admin.js n'a pas pu être chargé depuis le site.");};
+    document.body.appendChild(app);
+  } catch(error) {
+    diagnostic("Impossible d'initialiser Supabase : "+(error && error.message ? error.message : String(error)));
+  }
 })();
 </script></body></html>
