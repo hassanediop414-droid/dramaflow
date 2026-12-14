@@ -1,1 +1,76 @@
-const nav=document.getElementById("nav"),title=document.getElementById("pageTitle"),sidebar=document.getElementById("sidebar");const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Bibliothèque média",users:"Utilisateurs",settings:"Paramètres"};function show(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;sidebar.classList.remove("open");window.scrollTo(0,0)}nav.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)show(b.dataset.view)});document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));document.getElementById("menu").addEventListener("click",()=>sidebar.classList.toggle("open"));document.getElementById("newStory").addEventListener("click",()=>document.getElementById("storyForm").hidden=false);document.getElementById("closeForm").addEventListener("click",()=>document.getElementById("storyForm").hidden=true);document.getElementById("year").textContent=new Date().getFullYear();
+const URL="https://ldscmkbdlwatzsmoqqzt.supabase.co";
+const KEY="sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT";
+const db=window.supabase.createClient(URL,KEY);
+const nav=document.getElementById("nav"), title=document.getElementById("pageTitle"), sidebar=document.getElementById("sidebar");
+const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Bibliothèque média",users:"Utilisateurs",settings:"Paramètres"};
+function show(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;sidebar.classList.remove("open");window.scrollTo(0,0)}
+nav.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)show(b.dataset.view)});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
+document.getElementById("menu").addEventListener("click",()=>sidebar.classList.toggle("open"));
+document.getElementById("newStory").addEventListener("click",()=>document.getElementById("storyForm").hidden=false);
+document.getElementById("closeForm").addEventListener("click",()=>document.getElementById("storyForm").hidden=true);
+document.getElementById("year").textContent=new Date().getFullYear();
+const authPanel=document.getElementById("authPanel"), statusNotice=document.getElementById("statusNotice"), logoutBtn=document.getElementById("logoutBtn");
+function message(el,text,isError=false){el.textContent=text;el.style.color=isError?"#a33":"#28734c"}
+function setLocked(locked){
+  document.querySelectorAll(".view").forEach(v=>{v.hidden=locked});
+  authPanel.hidden=!locked; logoutBtn.hidden=locked;
+  statusNotice.textContent=locked?"Connectez-vous avec un compte autorisé pour gérer les contenus.":"Connecté à la base DramasAfrica.";
+}
+async function loadData(){
+ const [catsRes,storiesRes,epsRes]=await Promise.all([
+  db.from("categories").select("*").order("sort_order"),
+  db.from("stories").select("*, categories(name)").order("created_at",{ascending:false}),
+  db.from("episodes").select("id")
+ ]);
+ if(catsRes.error) throw catsRes.error;
+ if(storiesRes.error) throw storiesRes.error;
+ if(epsRes.error) throw epsRes.error;
+ const cats=catsRes.data||[], stories=storiesRes.data||[];
+ const catSelect=document.getElementById("storyCategory");
+ catSelect.innerHTML=cats.map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
+ const rows=stories.map(s=>'<tr><td>'+escapeHtml(s.title)+'</td><td>'+escapeHtml(s.categories?.name||"—")+'</td><td>—</td><td><i class="status">'+escapeHtml(s.status)+'</i></td></tr>').join("")||'<tr><td colspan="4">Aucun scénario enregistré.</td></tr>';
+ document.getElementById("dashboardRows").innerHTML=rows;
+ document.getElementById("storyRows").innerHTML=stories.map(s=>'<tr><td>'+escapeHtml(s.title)+'</td><td>'+escapeHtml(s.categories?.name||"—")+'</td><td>Voir épisodes</td><td><i class="status">'+escapeHtml(s.status)+'</i></td></tr>').join("")||'<tr><td colspan="4">Aucun scénario.</td></tr>';
+ const stats=document.querySelectorAll(".stats article strong");
+ if(stats[0])stats[0].textContent=String(stories.filter(s=>s.status==="published").length).padStart(2,"0");
+ if(stats[1])stats[1].textContent=String(cats.length).padStart(2,"0");
+ if(stats[2])stats[2].textContent=String(epsRes.data.length).padStart(2,"0");
+ if(stats[3])stats[3].textContent="1";
+}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function activate(session){
+ if(!session){setLocked(true);return}
+ const role=session.user?.app_metadata?.role;
+ if(role!=="admin"){
+  await db.auth.signOut();
+  setLocked(true);
+  message(document.getElementById("authMessage"),"Ce compte n'a pas les droits administrateur DramasAfrica.",true);
+  return;
+ }
+ setLocked(false);
+ try{await loadData()}catch(e){statusNotice.textContent="Erreur de chargement : "+e.message+" (vérifiez l'accès Data API)."}
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;
+ const out=document.getElementById("authMessage");message(out,"Connexion en cours…");
+ const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("loginEmail").value.trim(),password:document.getElementById("loginPassword").value});
+ btn.disabled=false;
+ if(error){message(out,error.message,true);return}
+ await activate(data.session);
+});
+logoutBtn.addEventListener("click",async()=>{await db.auth.signOut();setLocked(true)});
+document.getElementById("storyCreateForm").addEventListener("submit",async e=>{
+ e.preventDefault();const out=document.getElementById("storyMessage");
+ const title=document.getElementById("storyTitle").value.trim();
+ const category_id=document.getElementById("storyCategory").value;
+ const synopsis=document.getElementById("storySynopsis").value.trim();
+ const slug=title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const {error}=await db.from("stories").insert({title,slug,category_id,synopsis,status:"draft"});
+ if(error){message(out,error.message,true);return}
+ message(out,"Scénario enregistré dans Supabase.");
+ e.currentTarget.reset();document.getElementById("storyForm").hidden=true;await loadData();
+});
+db.auth.getSession().then(({data,error})=>{if(error){setLocked(true);message(document.getElementById("authMessage"),error.message,true)}else activate(data.session)});
+db.auth.onAuthStateChange((_event,session)=>{if(!session)setLocked(true)});
