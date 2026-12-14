@@ -62,14 +62,31 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  const password=document.getElementById("loginPassword").value;
  btn.disabled=true;
  btn.textContent="Connexion…";
- message(out,"Demande de connexion envoyée…");
+ message(out,"Connexion à Supabase en cours…");
  try {
   if(!email || !password) throw new Error("Saisissez votre adresse e-mail et votre mot de passe.");
-  const result=await db.auth.signInWithPassword({email,password});
-  if(result.error) throw result.error;
-  if(!result.data || !result.data.session) throw new Error("Supabase n'a pas renvoyé de session. Vérifiez les identifiants.");
-  message(out,"Connexion réussie. Ouverture de l'administration…");
-  await activate(result.data.session);
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  let response;
+  try {
+   response=await fetch(URL+"/auth/v1/token?grant_type=password",{
+    method:"POST",
+    headers:{"apikey":KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({email,password}),
+    signal:controller.signal
+   });
+  } catch(networkError) {
+   if(networkError.name==="AbortError") throw new Error("Le serveur de connexion ne répond pas après 15 secondes. Vérifiez la connexion réseau ou le service Auth Supabase.");
+   throw new Error("Connexion réseau impossible : "+networkError.message);
+  } finally { clearTimeout(timeout); }
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(payload.msg||payload.message||payload.error_description||payload.error||("Erreur HTTP "+response.status));
+  if(!payload.access_token||!payload.refresh_token) throw new Error("Supabase a répondu sans jeton de session.");
+  message(out,"Identifiants acceptés. Ouverture de votre espace…");
+  const {data,error}=await db.auth.setSession({access_token:payload.access_token,refresh_token:payload.refresh_token});
+  if(error) throw error;
+  if(!data.session) throw new Error("La session n'a pas pu être enregistrée sur cet appareil.");
+  await activate(data.session);
  } catch(error) {
   console.error("DramasAfrica login:",error);
   message(out,"Échec de connexion : "+(error && error.message ? error.message : String(error)),true);
