@@ -31,3 +31,5 @@ Cette version est un prototype frontend statique. L'authentification, les compte
 ## Déploiement
 
 Le projet peut être hébergé comme site statique sur Netlify ou un autre hébergeur compatible.
+
+<!-- Vérification du déclenchement du déploiement automatique Render. -->
