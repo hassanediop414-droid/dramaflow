@@ -49,12 +49,10 @@ async function loadSubscriptionPlans(){
 }
 const nav=document.getElementById("nav"), title=document.getElementById("pageTitle"), sidebar=document.getElementById("sidebar");
 const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Images & médias",subscriptions:"Abonnement",users:"Utilisateurs",settings:"Paramètres"};
-function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;sidebar.classList.remove("open");window.scrollTo(0,0)}
+function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;const status=document.getElementById("statusNotice"),footer=document.querySelector("footer");if(status)status.hidden=name==="stories";if(footer)footer.hidden=name==="stories";sidebar.classList.remove("open");window.scrollTo(0,0)}
 nav.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)show(b.dataset.view)});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
 document.getElementById("menu").addEventListener("click",()=>sidebar.classList.toggle("open"));
-document.getElementById("newStory").addEventListener("click",()=>document.getElementById("storyForm").hidden=false);
-document.getElementById("closeForm").addEventListener("click",()=>document.getElementById("storyForm").hidden=true);
 document.getElementById("year").textContent=new Date().getFullYear();
 loadSubscriptionPlans();
 const authPanel=document.getElementById("authPanel"), statusNotice=document.getElementById("statusNotice"), logoutBtn=document.getElementById("logoutBtn");
@@ -80,13 +78,10 @@ async function loadData(){
  for(const r of [catsRes,storiesRes,epsRes,mediaRes,usersRes])if(r.error)throw r.error;
  const cats=catsRes.data||[],stories=storiesRes.data||[],eps=epsRes.data||[],media=mediaRes.data||[];
  $("categoryRows").innerHTML=cats.map(c=>'<tr><td>'+escapeHtml(c.name)+'</td><td>'+(c.category_type==="origin"?"Origine":"Genre")+'</td><td>'+escapeHtml(c.slug)+'</td><td>'+escapeHtml(c.description||"—")+'</td><td><button class="quiet" data-edit-category="'+c.id+'">Modifier</button> <button class="quiet" data-delete-category="'+c.id+'">Supprimer</button></td></tr>').join("")||'<tr><td colspan="5">Aucune catégorie.</td></tr>';
- $("storyCategory").innerHTML=cats.filter(c=>c.category_type==="genre").map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
- $("storyOrigin").innerHTML=cats.filter(c=>c.category_type==="origin").map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
  $("mediaStory").innerHTML='<option value="">Choisir un drama</option>'+stories.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.title)+'</option>').join("");
  $("mediaEpisode").innerHTML='<option value="">Choisir un épisode</option>'+eps.map(x=>{const st=stories.find(y=>y.id===x.story_id);return '<option value="'+x.id+'" data-story="'+x.story_id+'">'+escapeHtml(st?.title||"Drama")+' — Épisode '+x.episode_number+' : '+escapeHtml(x.title)+'</option>'}).join("");
  const rows=stories.map(x=>'<tr><td>'+escapeHtml(x.title)+'</td><td>'+escapeHtml(x.genre_category?.name||"—")+'</td><td>'+eps.filter(e=>e.story_id===x.id).length+'</td><td><i class="status">'+escapeHtml(x.status)+'</i></td></tr>').join("")||'<tr><td colspan="4">Aucun scénario enregistré.</td></tr>';
  $("dashboardRows").innerHTML=rows;
- $("storyRows").innerHTML=stories.map(x=>'<tr><td>'+escapeHtml(x.title)+'</td><td>'+escapeHtml(x.categories?.name||"—")+'</td><td>'+eps.filter(e=>e.story_id===x.id).length+' épisode(s) <button class="quiet" data-episodes="'+x.id+'">Gérer</button></td><td><i class="status">'+escapeHtml(x.status)+'</i> <button class="quiet" data-edit-story="'+x.id+'">Modifier</button> <button class="quiet" data-delete-story="'+x.id+'">Supprimer</button></td></tr>').join("")||'<tr><td colspan="4">Aucun scénario.</td></tr>';
  const stats=document.querySelectorAll(".stats article strong");
  if(stats[0])stats[0].textContent=String(stories.filter(x=>x.status==="published").length).padStart(2,"0");
  if(stats[1])stats[1].textContent=String(cats.length).padStart(2,"0");
@@ -183,7 +178,6 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 });
 logoutBtn.addEventListener("click",async()=>{await db.auth.signOut();setLocked(true)});
 function slugify(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-function openStory(story){$("storyForm").hidden=false;$("storyForm").dataset.edit=story?.id||"";$("storyTitle").value=story?.title||"";$("storyCategory").value=story?.category_id||$("storyCategory").options[0]?.value||"";$("storyOrigin").value=story?.origin_category_id||$("storyOrigin").options[0]?.value||"";$("storySynopsis").value=story?.synopsis||"";$("storyCover").value=story?.cover_url||"";$("storyForm").querySelector("h3").textContent=story?"Modifier le scénario":"Préparer un nouveau scénario"}
 $("newCategory").addEventListener("click",()=>{$("categoryForm").reset();$("categoryId").value="";$("categoryFormTitle").textContent="Nouvelle catégorie";$("categoryFormPanel").hidden=false});
 $("cancelCategory").addEventListener("click",()=>$("categoryFormPanel").hidden=true);
 $("categoryRows").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-category]"),del=e.target.closest("[data-delete-category]");if(edit){const {data,error}=await db.from("categories").select("*").eq("id",edit.dataset.editCategory).single();if(error)return message($("categoryMessage"),error.message,true);$("categoryId").value=data.id;$("categoryName").value=data.name;$("categoryType").value=data.category_type||"genre";$("categoryDescription").value=data.description||"";$("categoryOrder").value=data.sort_order;$("categoryFormPanel").hidden=false;$("categoryFormTitle").textContent="Modifier la catégorie"}if(del&&confirm("Supprimer cette catégorie ?")){const {error}=await db.from("categories").delete().eq("id",del.dataset.deleteCategory);if(error)alert(error.message);else await loadData()}});
