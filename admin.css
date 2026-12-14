@@ -275,3 +275,36 @@ footer{padding:25px 0;color:#a9b8d6;font-size:10px;border-top:1px solid #243966;
  #view-subscriptions tbody td:nth-child(7),#view-subscriptions tbody td:nth-child(8){border-bottom:0}
  #view-subscriptions tbody td[colspan="8"]{grid-column:1/-1}
 }
+
+/* Abonnements : cartes verticales inspirées du modèle fourni */
+#view-subscriptions .panel{max-width:760px;margin:0 auto;padding:0;background:transparent;border:0;box-shadow:none}
+#view-subscriptions .panel h3{font:700 19px "DM Sans",sans-serif;color:#fff;margin:0 0 7px}
+#view-subscriptions .panel>p{color:#b8c7e2;font-size:12px;line-height:1.6;margin:0 0 18px}
+.subscription-cards{display:flex;flex-direction:column;gap:18px}
+.subscription-plan{background:#fff;color:#0f1a33;border:1px solid #e3e8f2;border-radius:22px;padding:24px 22px 22px;box-shadow:0 16px 36px -28px rgba(15,26,51,.35)}
+.subscription-plan-name{font-size:15px;font-weight:700;margin:0 0 6px}
+.subscription-plan.free .subscription-plan-name{color:#5b6a86}
+.subscription-plan.standard .subscription-plan-name{color:#4338ff}
+.subscription-plan.premium .subscription-plan-name{color:#8b3dff}
+.subscription-plan.vip .subscription-plan-name{color:#d68a12}
+.subscription-price{font-size:34px;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.2;color:#0f1a33}
+.subscription-price small{font-size:15px;font-weight:500;color:#5b6a86;margin-left:6px}
+.subscription-section-title{font-size:15px;font-weight:600;color:#5b6a86;margin:22px 0 8px;padding-bottom:10px;border-bottom:1px solid #e3e8f2}
+.subscription-limits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.subscription-limits li{display:flex;align-items:center;gap:12px;font-size:15px;color:#263858;min-width:0}
+.subscription-check{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:#e9edff;color:#4338ff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.subscription-label{flex:1;min-width:0}
+.subscription-value{font-weight:700;text-align:right;white-space:normal;color:#15264a}
+.subscription-loading,.subscription-empty,.subscription-error{background:#fff;color:#52617d;border-radius:14px;padding:18px;margin:0}
+.subscription-error{color:#a33}
+@media(max-width:620px){
+ #view-subscriptions .panel{padding:0}
+ #view-subscriptions .panel h3{font-size:17px}
+ #view-subscriptions .panel>p{font-size:11px}
+ .subscription-cards{gap:14px}
+ .subscription-plan{padding:21px 17px 19px;border-radius:18px}
+ .subscription-price{font-size:29px}
+ .subscription-limits li{font-size:13px;gap:9px}
+ .subscription-check{width:23px;height:23px}
+ .subscription-value{max-width:42%;font-size:12px}
+}
