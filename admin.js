@@ -1,6 +1,6 @@
 const SUPABASE_URL="https://ldscmkbdlwatzsmoqqzt.supabase.co";
 const KEY="sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT";
-const db=window.dramasDb || window.supabase.createClient(URL,KEY,{auth:{storageKey:"dramasafrica-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const db=window.dramasDb || window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:"dramasafrica-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 function renderSubscriptionCards(plans){
  const target=$("subscriptionRows");
