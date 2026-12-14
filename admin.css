@@ -315,3 +315,48 @@ footer{padding:25px 0;color:#a9b8d6;font-size:10px;border-top:1px solid #243966;
 .subscription-action:active{transform:translateY(1px)}
 .subscription-feedback{margin:10px 0 0;color:#64718e;font-size:12px;text-align:center;min-height:0}
 @media(max-width:620px){.subscription-action{min-height:46px;font-size:13px}}
+
+
+/* Présentation des abonnements : adaptation du modèle fourni, sans toucher au reste de l'administration */
+#view-subscriptions{background:linear-gradient(160deg,#101d4d 0%,#070d25 100%);border-radius:20px;padding:22px 16px 30px;color:#f7f2e8;min-height:calc(100vh - 120px)}
+#view-subscriptions .view-head{max-width:760px;margin:0 auto 22px}
+#view-subscriptions .view-head h2{font:700 32px "Playfair Display",Georgia,serif;color:#fff;margin:0 0 6px}
+#view-subscriptions .view-head p{font:400 13px "DM Sans",sans-serif;color:#c2cbe0;margin:0}
+#view-subscriptions .panel h3{font:700 18px "Playfair Display",Georgia,serif;color:#fff}
+#view-subscriptions .panel>p{font:400 12px/1.65 "DM Sans",sans-serif;color:#c2cbe0}
+.subscription-plan{position:relative;overflow:hidden;background:#fffaf0;color:#17213c;border:1px solid #eadfca;border-radius:20px;padding:23px 22px 21px;box-shadow:0 15px 38px rgba(0,0,0,.18)}
+.subscription-topbar{height:6px;margin:-23px -22px 19px;background:#8793a8}
+.subscription-plan.free .subscription-topbar{background:#8793a8}
+.subscription-plan.standard .subscription-topbar{background:#4968d8}
+.subscription-plan.premium .subscription-topbar{background:#9861cf}
+.subscription-plan.vip .subscription-topbar{background:#d6a13b}
+.subscription-plan-name{font:700 18px "Playfair Display",Georgia,serif;color:#17213c;margin:0 0 7px}
+.subscription-plan.free .subscription-plan-name{color:#64718a}
+.subscription-plan.standard .subscription-plan-name{color:#3555bd}
+.subscription-plan.premium .subscription-plan-name{color:#8150b5}
+.subscription-plan.vip .subscription-plan-name{color:#a87518}
+.subscription-price{font:700 34px "DM Sans",sans-serif;color:#17213c}
+.subscription-price small{font:500 13px "DM Sans",sans-serif;color:#66718a}
+.subscription-section-title{font:600 14px "DM Sans",sans-serif;color:#66718a;margin:20px 0 10px}
+.subscription-limits li{font:400 14px "DM Sans",sans-serif;color:#34415d}
+.subscription-check{background:#edf0f8;color:#4968d8}
+.subscription-value{font:700 13px "DM Sans",sans-serif;color:#17213c}
+.subscription-plan.standard .subscription-check{background:#eaf0ff;color:#4968d8}
+.subscription-plan.premium .subscription-check{background:#f2eafa;color:#9861cf}
+.subscription-plan.vip .subscription-check{background:#fbf1d9;color:#b9821f}
+.subscription-action{font:700 13px "DM Sans",sans-serif;border-radius:12px}
+.subscription-plan.free .subscription-action{background:#e8edf5;color:#34415d}
+.subscription-plan.standard .subscription-action{background:#4968d8;color:#fff}
+.subscription-plan.premium .subscription-action{background:#8754bd;color:#fff}
+.subscription-plan.vip .subscription-action{background:#d6a13b;color:#fff}
+.subscription-feedback{font:400 11px/1.5 "DM Sans",sans-serif;color:#66718a}
+@media(max-width:620px){
+ #view-subscriptions{padding:15px 12px 24px;border-radius:14px}
+ #view-subscriptions .view-head h2{font-size:29px}
+ .subscription-plan{padding:20px 17px 18px;border-radius:17px}
+ .subscription-topbar{margin:-20px -17px 17px}
+ .subscription-plan-name{font-size:17px}
+ .subscription-price{font-size:29px}
+ .subscription-limits li{font-size:13px}
+ .subscription-value{font-size:12px}
+}
