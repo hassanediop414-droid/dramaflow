@@ -1,4 +1,4 @@
-const URL="https://ldscmkbdlwatzsmoqqzt.supabase.co";
+const SUPABASE_URL="https://ldscmkbdlwatzsmoqqzt.supabase.co";
 const KEY="sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT";
 const db=window.dramasDb || window.supabase.createClient(URL,KEY,{auth:{storageKey:"dramasafrica-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
@@ -121,7 +121,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   const timeout=setTimeout(()=>controller.abort(),15000);
   let response;
   try {
-   response=await fetch(URL+"/auth/v1/token?grant_type=password",{
+   response=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{
     method:"POST",
     headers:{"apikey":KEY,"Content-Type":"application/json"},
     body:JSON.stringify({email,password}),
