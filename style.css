@@ -70,3 +70,5 @@ dialog p{color:#66738a}
  .topbar.menu-open .desktop-nav,.topbar.menu-open .top-actions{background:#fff}
  .hero{border-radius:0 0 22px 22px}
 }
+
+.dynamic-drama{display:block;color:inherit;text-decoration:none;overflow:hidden;border-radius:18px}.dynamic-cover{height:235px;background:linear-gradient(135deg,#315f99,#102b50 75%);background-size:cover;background-position:center;position:relative;padding:18px;display:flex;align-items:flex-end}.dynamic-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07162ddd,transparent 65%)}.dynamic-cover span{position:relative;color:#fff;font-size:10px;letter-spacing:2px}.dynamic-drama .drama-info{padding:18px}.dynamic-drama .drama-info p{min-height:45px}.loading-state{color:#66738a;padding:25px 0}.dynamic-drama .outline-btn{display:block}
