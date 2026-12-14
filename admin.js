@@ -2,6 +2,18 @@ const URL="https://ldscmkbdlwatzsmoqqzt.supabase.co";
 const KEY="sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT";
 const db=window.dramasDb || window.supabase.createClient(URL,KEY,{auth:{storageKey:"dramasafrica-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
+async function loadSubscriptionPlans(){
+ const target=$("subscriptionRows");
+ if(!target)return;
+ target.innerHTML='<tr><td colspan="8">Chargement des formules…</td></tr>';
+ try{
+  const {data,error}=await db.from("subscription_plans").select("*").eq("active",true).order("sort_order");
+  if(error)throw error;
+  const plans=data||[];
+  target.innerHTML=plans.map(p=>'<tr><td>'+escapeHtml(p.name)+'</td><td>'+Number(p.price_fcfa).toLocaleString("fr-FR")+' FCFA'+(p.price_fcfa===0?'':' / mois')+'</td><td>'+(p.dramas_per_month==null?'Illimité':p.dramas_per_month+(p.dramas_limit_period==="total"?' au total':' / mois'))+'</td><td>'+(p.episodes_per_day==null?'Illimité':p.episodes_per_day)+'</td><td>'+(p.texts_copy_per_day==null?'Illimité':p.texts_copy_per_day)+'</td><td>'+(p.images_download_per_day==null?'Illimité':p.images_download_per_day)+'</td><td>'+(p.premium_access?'Oui':'Non')+'</td><td>'+(p.ads_enabled?'Oui':'Non')+'</td></tr>').join('')||'<tr><td colspan="8">Aucune formule active.</td></tr>';
+ }catch(error){console.error('Chargement des formules:',error);target.innerHTML='<tr><td colspan="8">Impossible de charger les formules : '+escapeHtml(error.message||String(error))+'</td></tr>';}
+}
+
 const nav=document.getElementById("nav"), title=document.getElementById("pageTitle"), sidebar=document.getElementById("sidebar");
 const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Images & médias",subscriptions:"Abonnement",users:"Utilisateurs",settings:"Paramètres"};
 function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;sidebar.classList.remove("open");window.scrollTo(0,0)}
@@ -11,6 +23,7 @@ document.getElementById("menu").addEventListener("click",()=>sidebar.classList.t
 document.getElementById("newStory").addEventListener("click",()=>document.getElementById("storyForm").hidden=false);
 document.getElementById("closeForm").addEventListener("click",()=>document.getElementById("storyForm").hidden=true);
 document.getElementById("year").textContent=new Date().getFullYear();
+loadSubscriptionPlans();
 const authPanel=document.getElementById("authPanel"), statusNotice=document.getElementById("statusNotice"), logoutBtn=document.getElementById("logoutBtn");
 function message(el,text,isError=false){el.textContent=text;el.style.color=isError?"#a33":"#28734c"}
 function setLocked(locked){
