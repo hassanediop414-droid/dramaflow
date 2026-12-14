@@ -19,10 +19,44 @@
     status.style.background="#fff0f0";
     status.style.color="#a33";
   }
-  // Prevent a native form reload even if the application script fails to bind.
-  document.getElementById("loginForm").addEventListener("submit",function(e){
+  // The login handler lives here so it still works if admin.js fails to bind.
+  const loginForm=document.getElementById("loginForm");
+  let authClient=null;
+  loginForm.addEventListener("submit",async function(e){
     e.preventDefault();
-    status.textContent="Clic détecté. Vérification du module de connexion…";
+    e.stopImmediatePropagation();
+    const button=loginForm.querySelector('button[type="submit"]');
+    const output=document.getElementById("authMessage");
+    const email=document.getElementById("loginEmail").value.trim();
+    const password=document.getElementById("loginPassword").value;
+    button.disabled=true;
+    button.textContent="Connexion…";
+    output.textContent="Connexion à Supabase…";
+    output.style.color="#28734c";
+    try{
+      if(!authClient) throw new Error("Le client Supabase n'est pas initialisé.");
+      const {data,error}=await authClient.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      if(data.user?.app_metadata?.role!=="admin"){
+        await authClient.auth.signOut();
+        throw new Error("Ce compte n'a pas les droits administrateur DramasAfrica.");
+      }
+      output.textContent="Connexion réussie. Ouverture du tableau de bord…";
+      output.style.color="#28734c";
+      document.getElementById("authPanel").hidden=true;
+      document.getElementById("logoutBtn").hidden=false;
+      status.textContent="Connecté à la base DramasAfrica.";
+      document.querySelectorAll(".view").forEach(v=>{v.hidden=false;v.classList.toggle("active",v.id==="view-dashboard")});
+      document.getElementById("pageTitle").textContent="Vue d'ensemble";
+      window.dispatchEvent(new CustomEvent("dramas:authenticated",{detail:data.session}));
+    }catch(error){
+      console.error("DramasAfrica authentication:",error);
+      output.textContent="Échec de connexion : "+(error?.message||String(error));
+      output.style.color="#a33";
+    }finally{
+      button.disabled=false;
+      button.textContent="Se connecter";
+    }
   },true);
   window.addEventListener("error",function(e){
     const detail=e.error && e.error.stack ? e.error.stack : (e.message||"Erreur inconnue");
@@ -36,6 +70,7 @@
     const module=await import("https://esm.sh/@supabase/supabase-js@2");
     if(!module || typeof module.createClient!=="function") throw new Error("La fonction createClient est absente du module Supabase.");
     window.supabase={createClient:module.createClient};
+    authClient=module.createClient("https://ldscmkbdlwatzsmoqqzt.supabase.co","sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT");
     const app=document.createElement("script");
     app.src="admin.js?v=20261214-7";
     app.onload=function(){if(!bootstrapError)status.textContent="Module de connexion chargé. Vous pouvez vous connecter.";};
