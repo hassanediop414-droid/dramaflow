@@ -104,3 +104,18 @@ footer{padding:25px 0;color:#a9b8d6;font-size:10px;border-top:1px solid #243966;
 .nav-copy small{font-size:10px;font-weight:500;color:#9aa9cc;line-height:1.3}
 .nav-item.active .nav-copy small{color:#c7c5ff}
 @media(max-width:620px){.nav-item{min-height:66px}.nav-icon{width:44px;height:44px;flex-basis:44px}}
+
+
+/* Administrator personal profile */
+.profile-settings{max-width:680px;padding:24px}
+.profile-settings label{display:block;margin:17px 0;color:#586783;font-size:12px;font-weight:700}
+.profile-settings input,.profile-settings select{display:block;width:100%;min-height:48px;margin-top:7px;padding:12px 14px;border:1px solid #dce3ef;border-radius:11px;background:#f8faff;color:#142343;font:14px "DM Sans",sans-serif;outline:none}
+.profile-settings input:focus,.profile-settings select:focus{border-color:#7650f4;box-shadow:0 0 0 3px #7650f41c}
+.profile-settings .primary{margin-top:8px;min-height:46px;font-size:12px}
+.profile-logout{margin-top:28px;padding-top:22px;border-top:1px solid #e7ebf2}
+.profile-logout h3{font:700 18px "Playfair Display",serif;color:#142343;margin:0 0 4px}
+.profile-logout p{font-size:11px;color:#64718e;margin:0 0 14px}
+.danger-button{border:1px solid #fecaca;background:#fff1f2;color:#be123c;border-radius:10px;padding:12px 16px;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+.danger-button:hover{background:#ffe4e6}
+#settingsMessage{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:620px){.profile-settings{padding:18px}.profile-settings label{font-size:12px}.profile-settings input,.profile-settings select{min-height:50px;font-size:15px}.profile-settings .primary{width:100%}}
