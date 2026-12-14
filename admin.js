@@ -2,18 +2,42 @@ const SUPABASE_URL="https://ldscmkbdlwatzsmoqqzt.supabase.co";
 const KEY="sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT";
 const db=window.dramasDb || window.supabase.createClient(URL,KEY,{auth:{storageKey:"dramasafrica-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
+function renderSubscriptionCards(plans){
+ const target=$("subscriptionRows");
+ if(!target)return;
+ if(!plans||!plans.length){target.innerHTML='<p class="subscription-empty">Aucune formule active.</p>';return;}
+ const value=(v,unit="")=>v==null?"Illimité":String(v)+(unit||"");
+ target.innerHTML=plans.map(p=>{
+  const slug=String(p.name||"").toLowerCase();
+  const planClass=["free","standard","premium","vip"].includes(slug)?slug:"standard";
+  const price=Number(p.price_fcfa||0)===0?"Gratuit":Number(p.price_fcfa).toLocaleString("fr-FR")+" FCFA";
+  const period=Number(p.price_fcfa||0)===0?"":"<small>/ mois</small>";
+  const dramas=p.dramas_per_month==null?"Illimités":p.dramas_per_month+(p.dramas_limit_period==="total"?" au total":"/mois");
+  const items=[
+   ["Dramas",dramas],
+   ["Épisodes par jour",value(p.episodes_per_day)],
+   ["Copies de textes par jour",value(p.texts_copy_per_day)],
+   ["Images téléchargées par jour",value(p.images_download_per_day)],
+   ["Accès aux contenus premium",p.premium_access?"Oui":"Non"],
+   ["Publicités",p.ads_enabled?"Oui":"Non"]
+  ];
+  return '<article class="subscription-plan '+planClass+'"><p class="subscription-plan-name">'+escapeHtml(p.name)+'</p><p class="subscription-price">'+price+period+'</p><h3 class="subscription-section-title">Limites et accès</h3><ul class="subscription-limits">'+items.map(([label,val])=>'<li><span class="subscription-check" aria-hidden="true">✓</span><span class="subscription-label">'+label+'</span><strong class="subscription-value">'+escapeHtml(val)+'</strong></li>').join("")+'</ul></article>';
+ }).join("");
+}
+
 async function loadSubscriptionPlans(){
  const target=$("subscriptionRows");
  if(!target)return;
- target.innerHTML='<tr><td colspan="8">Chargement des formules…</td></tr>';
+ target.innerHTML='<p class="subscription-loading">Chargement des formules…</p>';
  try{
   const {data,error}=await db.from("subscription_plans").select("*").eq("active",true).order("sort_order");
   if(error)throw error;
-  const plans=data||[];
-  target.innerHTML=plans.map(p=>'<tr><td data-label="FORMULE">'+escapeHtml(p.name)+'</td><td data-label="PRIX">'+Number(p.price_fcfa).toLocaleString("fr-FR")+' FCFA'+(p.price_fcfa===0?'':' / mois')+'</td><td data-label="DRAMAS ACCESSIBLES">'+(p.dramas_per_month==null?'Illimité':p.dramas_per_month+(p.dramas_limit_period==="total"?' au total':' / mois'))+'</td><td data-label="ÉPISODES / JOUR">'+(p.episodes_per_day==null?'Illimité':p.episodes_per_day)+'</td><td data-label="TEXTES / JOUR">'+(p.texts_copy_per_day==null?'Illimité':p.texts_copy_per_day)+'</td><td data-label="IMAGES / JOUR">'+(p.images_download_per_day==null?'Illimité':p.images_download_per_day)+'</td><td data-label="PREMIUM">'+(p.premium_access?'Oui':'Non')+'</td><td data-label="PUBLICITÉS">'+(p.ads_enabled?'Oui':'Non')+'</td></tr>').join('')||'<tr><td colspan="8">Aucune formule active.</td></tr>';
- }catch(error){console.error('Chargement des formules:',error);target.innerHTML='<tr><td colspan="8">Impossible de charger les formules : '+escapeHtml(error.message||String(error))+'</td></tr>';}
+  renderSubscriptionCards(data||[]);
+ }catch(error){
+  console.error("Chargement des formules:",error);
+  target.innerHTML='<p class="subscription-error">Impossible de charger les formules : '+escapeHtml(error.message||String(error))+'</p>';
+ }
 }
-
 const nav=document.getElementById("nav"), title=document.getElementById("pageTitle"), sidebar=document.getElementById("sidebar");
 const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Images & médias",subscriptions:"Abonnement",users:"Utilisateurs",settings:"Paramètres"};
 function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;sidebar.classList.remove("open");window.scrollTo(0,0)}
@@ -41,7 +65,8 @@ async function loadData(){
   db.from("subscription_plans").select("*").order("sort_order")
  ]);
  const plans=plansRes.data||[];
- $("subscriptionRows").innerHTML=plansRes.error?'<tr><td colspan="8">Erreur de chargement : '+escapeHtml(plansRes.error.message)+'</td></tr>':(plans.map(p=>'<tr><td data-label="FORMULE">'+escapeHtml(p.name)+'</td><td data-label="PRIX">'+Number(p.price_fcfa).toLocaleString("fr-FR")+' FCFA'+(p.billing_period==="free"?"":" / mois")+'</td><td data-label="DRAMAS ACCESSIBLES">'+(p.dramas_per_month==null?"Illimité":(p.dramas_per_month+(p.dramas_limit_period==="total"?" au total":" / mois")))+'</td><td data-label="ÉPISODES / JOUR">'+(p.episodes_per_day==null?"Illimité":p.episodes_per_day)+'</td><td data-label="TEXTES / JOUR">'+(p.texts_copy_per_day==null?"Illimité":p.texts_copy_per_day)+'</td><td data-label="IMAGES / JOUR">'+(p.images_download_per_day==null?"Illimité":p.images_download_per_day)+'</td><td data-label="PREMIUM">'+(p.premium_access?"Oui":"Non")+'</td><td data-label="PUBLICITÉS">'+(p.ads_enabled?"Oui":"Non")+'</td></tr>').join("")||'<tr><td colspan="8">Aucune formule enregistrée.</td></tr>');
+ if(plansRes.error){$("subscriptionRows").innerHTML='<p class="subscription-error">Erreur de chargement : '+escapeHtml(plansRes.error.message)+'</p>';}else{renderSubscriptionCards(plans);}
+
  if(plansRes.error)console.error("DramasAfrica subscription plans:",plansRes.error);
  for(const r of [catsRes,storiesRes,epsRes,mediaRes,usersRes])if(r.error)throw r.error;
  const cats=catsRes.data||[],stories=storiesRes.data||[],eps=epsRes.data||[],media=mediaRes.data||[];
