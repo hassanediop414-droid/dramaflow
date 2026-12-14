@@ -18,14 +18,14 @@
   window.addEventListener("unhandledrejection",function(e){const reason=e.reason;diagnostic("Erreur de connexion : "+(reason&&reason.message?reason.message:String(reason)));});
   document.getElementById("loginForm").addEventListener("submit",function(){diagnostic("Le clic est détecté. Vérification du chargement du module de connexion…");});
   function load(src, done){
-    const s=document.createElement("script"); s.src=src; s.onload=done;
-    s.onerror=function(){s.remove(); if(src.includes("jsdelivr")) load("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js",done);
+    const s=document.createElement("script"); s.src=src; s.crossOrigin="anonymous"; s.onload=done;
+    s.onerror=function(){s.remove(); if(src.includes("jsdelivr")) load("https://unpkg.com/@supabase/supabase-js@2",done);
       else {status.textContent="Impossible de charger le module de connexion. Vérifie ta connexion Internet puis actualise la page."; status.style.background="#fff0f0"; status.style.color="#a33";}};
     document.body.appendChild(s);
   }
-  load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",function(){
+  load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",function(){
     if(!window.supabase || !window.supabase.createClient){status.textContent="Le module Supabase est indisponible.";return;}
-    const app=document.createElement("script"); app.src="admin.js?v=20261214-2"; app.onerror=function(){status.textContent="Le fichier admin.js n'a pas pu être chargé.";status.style.color="#a33";}; document.body.appendChild(app);
+    const app=document.createElement("script"); app.src="admin.js?v=20261214-3"; app.crossOrigin="anonymous"; app.onerror=function(){status.textContent="Le fichier admin.js n'a pas pu être chargé.";status.style.color="#a33";}; document.body.appendChild(app);
   });
 })();
 </script></body></html>
