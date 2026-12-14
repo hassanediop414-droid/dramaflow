@@ -1,10 +1,10 @@
 const URL="https://ldscmkbdlwatzsmoqqzt.supabase.co";
 const KEY="sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT";
-const db=window.supabase.createClient(URL,KEY);
+const db=window.dramasDb || window.supabase.createClient(URL,KEY,{auth:{storageKey:"dramasafrica-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const nav=document.getElementById("nav"), title=document.getElementById("pageTitle"), sidebar=document.getElementById("sidebar");
 const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Bibliothèque média",users:"Utilisateurs",settings:"Paramètres"};
-function show(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;sidebar.classList.remove("open");window.scrollTo(0,0)}
+function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;sidebar.classList.remove("open");window.scrollTo(0,0)}
 nav.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)show(b.dataset.view)});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
 document.getElementById("menu").addEventListener("click",()=>sidebar.classList.toggle("open"));
