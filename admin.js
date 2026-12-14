@@ -44,6 +44,34 @@ async function loadData(){
  $("mediaGrid").innerHTML=media.map(x=>{const url=db.storage.from("dramas-media").getPublicUrl(x.file_path).data.publicUrl;return '<article class="tile"><img src="'+escapeHtml(url)+'" alt="'+escapeHtml(x.title)+'" style="width:100%;height:180px;object-fit:cover;border-radius:9px"><h3>'+escapeHtml(x.title)+'</h3><p>'+escapeHtml(x.media_type)+'</p><button class="quiet" data-delete-media="'+x.id+'" data-path="'+escapeHtml(x.file_path)+'">Supprimer</button></article>'}).join("")||'<div class="empty"><div>▧</div><h3>Aucun média importé</h3><p>Importez votre première affiche ou image.</p></div>';
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fillProfile(user){
+ const meta=user?.user_metadata||{};
+ $("profileName").value=meta.full_name||meta.name||"";
+ $("profileEmail").value=user?.email||"";
+ $("profilePhone").value=meta.phone||"";
+ $("profileLanguage").value=meta.preferred_language||"fr";
+ const label=meta.full_name||meta.name||"Administrateur";
+ const profile=document.querySelector(".profile");
+ if(profile){profile.querySelector("b").textContent=label;profile.querySelector("small").textContent=user?.email||"DramasAfrica";profile.querySelector(".avatar").textContent=(label.trim()[0]||"A").toUpperCase()}
+}
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=$("saveProfile"),out=$("settingsMessage");
+ button.disabled=true;button.textContent="Enregistrement…";
+ try{
+  const {data:{user},error:whoError}=await db.auth.getUser();
+  if(whoError)throw whoError;
+  const email=$("profileEmail").value.trim();
+  const metadata={...(user.user_metadata||{}),full_name:$("profileName").value.trim(),phone:$("profilePhone").value.trim(),preferred_language:$("profileLanguage").value};
+  const updates={data:metadata};
+  if(email!==user.email)updates.email=email;
+  const {data,error}=await db.auth.updateUser(updates);
+  if(error)throw error;
+  fillProfile(data.user||user);
+  message(out,email!==user.email?"Profil enregistré. Vérifiez votre boîte e-mail pour confirmer la nouvelle adresse.":"Profil enregistré avec succès.");
+ }catch(error){message(out,"Impossible d'enregistrer : "+error.message,true)}
+ finally{button.disabled=false;button.textContent="Enregistrer les modifications"}
+});
 async function activate(session){
  if(!session){setLocked(true);return}
  const role=session.user?.app_metadata?.role;
@@ -54,6 +82,7 @@ async function activate(session){
   return;
  }
  setLocked(false);
+ fillProfile(session.user);
  show("dashboard");
  message(document.getElementById("authMessage"),"Connexion réussie. Bienvenue dans DramasAfrica.");
  try{await loadData()}catch(e){statusNotice.textContent="Erreur de chargement : "+e.message+" (vérifiez l'accès Data API)."}
