@@ -308,3 +308,10 @@ footer{padding:25px 0;color:#a9b8d6;font-size:10px;border-top:1px solid #243966;
  .subscription-check{width:23px;height:23px}
  .subscription-value{max-width:42%;font-size:12px}
 }
+
+.subscription-action{display:block;width:100%;margin-top:20px;min-height:48px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#4338ff,#8b3dff);color:#fff;font:700 14px "DM Sans",sans-serif;cursor:pointer}
+.subscription-plan.free .subscription-action{background:#e9edff;color:#273b72}
+.subscription-plan.vip .subscription-action{background:linear-gradient(135deg,#d68a12,#efb64d);color:#fff}
+.subscription-action:active{transform:translateY(1px)}
+.subscription-feedback{margin:10px 0 0;color:#64718e;font-size:12px;text-align:center;min-height:0}
+@media(max-width:620px){.subscription-action{min-height:46px;font-size:13px}}
