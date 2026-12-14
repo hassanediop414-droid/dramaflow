@@ -21,11 +21,20 @@ function renderSubscriptionCards(plans){
    ["Accès aux contenus premium",p.premium_access?"Oui":"Non"],
    ["Publicités",p.ads_enabled?"Oui":"Non"]
   ];
-  return '<article class="subscription-plan '+planClass+'"><p class="subscription-plan-name">'+escapeHtml(p.name)+'</p><p class="subscription-price">'+price+period+'</p><h3 class="subscription-section-title">Limites et accès</h3><ul class="subscription-limits">'+items.map(([label,val])=>'<li><span class="subscription-check" aria-hidden="true">✓</span><span class="subscription-label">'+label+'</span><strong class="subscription-value">'+escapeHtml(val)+'</strong></li>').join("")+'</ul></article>';
+  return '<article class="subscription-plan '+planClass+'"><p class="subscription-plan-name">'+escapeHtml(p.name)+'</p><p class="subscription-price">'+price+period+'</p><h3 class="subscription-section-title">Limites et accès</h3><ul class="subscription-limits">'+items.map(([label,val])=>'<li><span class="subscription-check" aria-hidden="true">✓</span><span class="subscription-label">'+label+'</span><strong class="subscription-value">'+escapeHtml(val)+'</strong></li>').join("")+'</ul><button type="button" class="subscription-action" data-plan-button="'+escapeHtml(p.name)+'">'+(planClass==="free"?"Formule gratuite":"Passer au "+escapeHtml(p.name))+'</button><p class="subscription-feedback" aria-live="polite"></p></article>';
  }).join("");
 }
 
-async function loadSubscriptionPlans(){
+
+const subscriptionRows=document.getElementById("subscriptionRows");
+if(subscriptionRows)subscriptionRows.addEventListener("click",event=>{
+ const button=event.target.closest("[data-plan-button]");
+ if(!button)return;
+ const card=button.closest(".subscription-plan");
+ const feedback=card&&card.querySelector(".subscription-feedback");
+ if(feedback)feedback.textContent="La souscription sera bientôt disponible. Aucun paiement ni changement de formule n’est effectué.";
+});
+\nasync function loadSubscriptionPlans(){
  const target=$("subscriptionRows");
  if(!target)return;
  target.innerHTML='<p class="subscription-loading">Chargement des formules…</p>';
