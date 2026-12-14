@@ -107,5 +107,6 @@ document.getElementById("storyCreateForm").addEventListener("submit",async e=>{
  message(out,"Scénario enregistré dans Supabase.");
  e.currentTarget.reset();document.getElementById("storyForm").hidden=true;await loadData();
 });
+window.addEventListener("dramas:authenticated",event=>activate(event.detail));
 db.auth.getSession().then(({data,error})=>{if(error){setLocked(true);message(document.getElementById("authMessage"),error.message,true)}else activate(data.session)});
 db.auth.onAuthStateChange((_event,session)=>{if(!session)setLocked(true)});
