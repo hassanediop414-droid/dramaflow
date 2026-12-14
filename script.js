@@ -44,7 +44,7 @@ function renderPlans(plans) {
     const price = Number(plan.price_fcfa).toLocaleString("fr-FR") + " FCFA" +
       (plan.billing_period === "free" ? "" : " / mois");
     const lines = [
-      limitLabel(plan.dramas_per_month) + " drama(s) consultable(s) / mois",
+      limitLabel(plan.dramas_per_month) + " drama(s) " + (plan.dramas_limit_period === "total" ? "accessibles au total" : "consultables / mois"),
       limitLabel(plan.episodes_per_day) + " épisode(s) / jour",
       limitLabel(plan.texts_copy_per_day) + " texte(s) copiable(s) / jour",
       limitLabel(plan.images_download_per_day) + " image(s) téléchargeable(s) / jour",
