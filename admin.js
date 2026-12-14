@@ -21,7 +21,7 @@ function renderSubscriptionCards(plans){
    ["Accès aux contenus premium",p.premium_access?"Oui":"Non"],
    ["Publicités",p.ads_enabled?"Oui":"Non"]
   ];
-  return '<article class="subscription-plan '+planClass+'"><p class="subscription-plan-name">'+escapeHtml(p.name)+'</p><p class="subscription-price">'+price+period+'</p><h3 class="subscription-section-title">Limites et accès</h3><ul class="subscription-limits">'+items.map(([label,val])=>'<li><span class="subscription-check" aria-hidden="true">✓</span><span class="subscription-label">'+label+'</span><strong class="subscription-value">'+escapeHtml(val)+'</strong></li>').join("")+'</ul><button type="button" class="subscription-action" data-plan-button="'+escapeHtml(p.name)+'">'+(planClass==="free"?"Formule gratuite":"Passer au "+escapeHtml(p.name))+'</button><p class="subscription-feedback" aria-live="polite"></p></article>';
+  return '<article class="subscription-plan '+planClass+'"><div class="subscription-topbar" aria-hidden="true"></div><p class="subscription-plan-name">'+escapeHtml(p.name)+'</p><p class="subscription-price">'+price+period+'</p><h3 class="subscription-section-title">Limites et accès</h3><ul class="subscription-limits">'+items.map(([label,val])=>'<li><span class="subscription-check" aria-hidden="true">✓</span><span class="subscription-label">'+label+'</span><strong class="subscription-value">'+escapeHtml(val)+'</strong></li>').join("")+'</ul><button type="button" class="subscription-action" data-plan-button="'+escapeHtml(p.name)+'">'+(planClass==="free"?"Formule gratuite":"Passer au "+escapeHtml(p.name))+'</button><p class="subscription-feedback" aria-live="polite"></p></article>';
  }).join("");
 }
 
