@@ -1,6 +1,7 @@
 const URL="https://ldscmkbdlwatzsmoqqzt.supabase.co";
 const KEY="sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT";
 const db=window.supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id);
 const nav=document.getElementById("nav"), title=document.getElementById("pageTitle"), sidebar=document.getElementById("sidebar");
 const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Bibliothèque média",users:"Utilisateurs",settings:"Paramètres"};
 function show(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;sidebar.classList.remove("open");window.scrollTo(0,0)}
@@ -99,18 +100,6 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  }
 });
 logoutBtn.addEventListener("click",async()=>{await db.auth.signOut();setLocked(true)});
-document.getElementById("storyCreateForm").addEventListener("submit",async e=>{
- e.preventDefault();const out=document.getElementById("storyMessage");
- const title=document.getElementById("storyTitle").value.trim();
- const category_id=document.getElementById("storyCategory").value;
- const synopsis=document.getElementById("storySynopsis").value.trim();
- const slug=title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
- const {error}=await db.from("stories").insert({title,slug,category_id,synopsis,status:"draft"});
- if(error){message(out,error.message,true);return}
- message(out,"Scénario enregistré dans Supabase.");
- e.currentTarget.reset();document.getElementById("storyForm").hidden=true;await loadData();
-});
-
 function slugify(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function openStory(story){$("storyForm").hidden=false;$("storyForm").dataset.edit=story?.id||"";$("storyTitle").value=story?.title||"";$("storyCategory").value=story?.category_id||$("storyCategory").options[0]?.value||"";$("storySynopsis").value=story?.synopsis||"";$("storyForm").querySelector("h3").textContent=story?"Modifier le scénario":"Préparer un nouveau scénario"}
 $("newCategory").addEventListener("click",()=>{$("categoryForm").reset();$("categoryId").value="";$("categoryFormTitle").textContent="Nouvelle catégorie";$("categoryFormPanel").hidden=false});
