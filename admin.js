@@ -34,7 +34,7 @@ if(subscriptionRows)subscriptionRows.addEventListener("click",event=>{
  const feedback=card&&card.querySelector(".subscription-feedback");
  if(feedback)feedback.textContent="La souscription sera bientôt disponible. Aucun paiement ni changement de formule n’est effectué.";
 });
-\nasync function loadSubscriptionPlans(){
+async function loadSubscriptionPlans(){
  const target=$("subscriptionRows");
  if(!target)return;
  target.innerHTML='<p class="subscription-loading">Chargement des formules…</p>';
