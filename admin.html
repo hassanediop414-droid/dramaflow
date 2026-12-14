@@ -9,4 +9,18 @@
 <section class="view" id="view-media" hidden><div class="view-head"><div><h2>Bibliothèque média</h2><p>Espace prévu pour les affiches, images et visuels des scénarios.</p></div></div><div class="empty"><div>▧</div><h3>Vos visuels seront organisés ici</h3><p>Le stockage et l'envoi des images seront activés avec la base de données.</p></div></section>
 <section class="view" id="view-users" hidden><div class="view-head"><div><h2>Utilisateurs</h2><p>Gestion des comptes et des autorisations.</p></div></div><div class="empty"><div>♙</div><h3>Gestion des membres à connecter</h3><p>Aucun compte utilisateur réel n'est encore configuré.</p></div></section>
 <section class="view" id="view-settings" hidden><div class="view-head"><div><h2>Paramètres</h2><p>Informations générales de la plateforme.</p></div></div><div class="panel settings"><label>Nom de la plateforme<input value="DramasAfrica" readonly></label><label>Site public<input value="https://dramasafrica.onrender.com" readonly></label><label>Langue principale<input value="Français" readonly></label></div></section>
-<footer>© <span id="year"></span> DramasAfrica · Administration</footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin.js"></script></body></html>
+<footer>© <span id="year"></span> DramasAfrica · Administration</footer></main><script>
+(function(){
+  const status=document.getElementById("statusNotice");
+  function load(src, done){
+    const s=document.createElement("script"); s.src=src; s.onload=done;
+    s.onerror=function(){s.remove(); if(src.includes("jsdelivr")) load("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js",done);
+      else {status.textContent="Impossible de charger le module de connexion. Vérifie ta connexion Internet puis actualise la page."; status.style.background="#fff0f0"; status.style.color="#a33";}};
+    document.body.appendChild(s);
+  }
+  load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",function(){
+    if(!window.supabase || !window.supabase.createClient){status.textContent="Le module Supabase est indisponible.";return;}
+    const app=document.createElement("script"); app.src="admin.js"; app.onerror=function(){status.textContent="Le fichier admin.js n'a pas pu être chargé.";status.style.color="#a33";}; document.body.appendChild(app);
+  });
+})();
+</script></body></html>
