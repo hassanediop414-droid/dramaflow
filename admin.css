@@ -239,3 +239,39 @@ footer{padding:25px 0;color:#a9b8d6;font-size:10px;border-top:1px solid #243966;
 
 /* Tableau des formules d’abonnement */
 #view-subscriptions .table-wrap{overflow-x:auto}#view-subscriptions table{min-width:850px}#view-subscriptions .panel>p{color:#718096;line-height:1.6}
+
+
+/* Abonnements — tableau bleu et blanc, style gestion OrderFlow */
+#view-subscriptions .panel{padding:22px;border-radius:16px}
+#view-subscriptions .panel h3{font:700 18px "DM Sans",sans-serif;color:#142343;margin:0 0 7px}
+#view-subscriptions .panel>p{color:#64718e;font-size:12px;line-height:1.6;margin:0 0 18px}
+#view-subscriptions .table-wrap{overflow-x:auto;border:1px solid #dfe7f3;border-radius:12px;background:#fff}
+#view-subscriptions table{width:100%;min-width:900px;border-collapse:separate;border-spacing:0}
+#view-subscriptions thead{background:#0b2a6f}
+#view-subscriptions th{padding:14px 12px;background:#0b2a6f;color:#fff;border:0;font:700 10px "DM Sans",sans-serif;letter-spacing:.45px;white-space:nowrap}
+#view-subscriptions th:first-child{border-radius:11px 0 0 0}
+#view-subscriptions th:last-child{border-radius:0 11px 0 0}
+#view-subscriptions td{padding:15px 12px;border-bottom:1px solid #e8edf5;color:#263858;font:500 12px "DM Sans",sans-serif;white-space:nowrap}
+#view-subscriptions tbody tr:nth-child(even){background:#f5f8fd}
+#view-subscriptions tbody tr:hover{background:#edf4ff}
+#view-subscriptions tbody tr:last-child td{border-bottom:0}
+#view-subscriptions tbody td:first-child{font-weight:800;color:#0b2a6f}
+#view-subscriptions tbody td:nth-child(2){font-weight:800;color:#1554bd}
+@media(max-width:620px){
+ #view-subscriptions .panel{padding:13px;border-radius:14px}
+ #view-subscriptions .panel h3{font-size:16px}
+ #view-subscriptions .panel>p{font-size:11px;margin-bottom:13px}
+ #view-subscriptions .table-wrap{overflow:visible;border:0;background:transparent}
+ #view-subscriptions table{min-width:0;width:100%;display:block}
+ #view-subscriptions thead{display:none}
+ #view-subscriptions tbody{display:grid;gap:11px}
+ #view-subscriptions tbody tr{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid #dfe7f3;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px #0b2a6f0b}
+ #view-subscriptions tbody tr:nth-child(even){background:#fff}
+ #view-subscriptions tbody td{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:10px 11px;border-bottom:1px solid #edf1f7;white-space:normal;font-size:12px}
+ #view-subscriptions tbody td:before{content:attr(data-label);color:#7786a1;font:700 9px "DM Sans",sans-serif;letter-spacing:.35px;text-transform:uppercase}
+ #view-subscriptions tbody td:first-child{grid-column:1/-1;background:#0b2a6f;color:#fff;font-size:14px;padding:12px 13px}
+ #view-subscriptions tbody td:first-child:before{color:#c9d9fa}
+ #view-subscriptions tbody td:nth-child(2){color:#1554bd}
+ #view-subscriptions tbody td:nth-child(7),#view-subscriptions tbody td:nth-child(8){border-bottom:0}
+ #view-subscriptions tbody td[colspan="8"]{grid-column:1/-1}
+}
