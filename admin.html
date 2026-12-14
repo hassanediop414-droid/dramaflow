@@ -23,9 +23,9 @@
       else {status.textContent="Impossible de charger le module de connexion. Vérifie ta connexion Internet puis actualise la page."; status.style.background="#fff0f0"; status.style.color="#a33";}};
     document.body.appendChild(s);
   }
-  load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",function(){
+  load("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",function(){
     if(!window.supabase || !window.supabase.createClient){status.textContent="Le module Supabase est indisponible.";return;}
-    const app=document.createElement("script"); app.src="admin.js"; app.onerror=function(){status.textContent="Le fichier admin.js n'a pas pu être chargé.";status.style.color="#a33";}; document.body.appendChild(app);
+    const app=document.createElement("script"); app.src="admin.js?v=20261214-2"; app.onerror=function(){status.textContent="Le fichier admin.js n'a pas pu être chargé.";status.style.color="#a33";}; document.body.appendChild(app);
   });
 })();
 </script></body></html>
