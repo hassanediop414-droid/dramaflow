@@ -66,9 +66,10 @@
     const module=await import("https://esm.sh/@supabase/supabase-js@2");
     if(!module || typeof module.createClient!=="function") throw new Error("La fonction createClient est absente du module Supabase.");
     window.supabase={createClient:module.createClient};
-    authClient=module.createClient("https://ldscmkbdlwatzsmoqqzt.supabase.co","sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT");
+    authClient=module.createClient("https://ldscmkbdlwatzsmoqqzt.supabase.co","sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT",{auth:{storageKey:"dramasafrica-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    window.dramasDb=authClient;
     const app=document.createElement("script");
-    app.src="admin.js?v=20261214-8";
+    app.src="admin.js?v=20261214-9";
     app.onload=function(){if(!bootstrapError)status.textContent="Module de connexion chargé. Vous pouvez vous connecter.";};
     app.onerror=function(){diagnostic("Le fichier admin.js n'a pas pu être chargé depuis le site.");};
     document.body.appendChild(app);
