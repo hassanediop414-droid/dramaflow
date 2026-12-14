@@ -19,15 +19,17 @@ function setLocked(locked){
   statusNotice.textContent=locked?"Connectez-vous avec un compte autorisé pour gérer les contenus.":"Connecté à la base DramasAfrica.";
 }
 async function loadData(){
- const [catsRes,storiesRes,epsRes,mediaRes,usersRes]=await Promise.all([
+ const [catsRes,storiesRes,epsRes,mediaRes,usersRes,plansRes]=await Promise.all([
   db.from("categories").select("*").order("sort_order"),
   db.from("stories").select("*, genre_category:categories!stories_category_id_fkey(name), origin_category:categories!stories_origin_category_id_fkey(name)").order("created_at",{ascending:false}),
   db.from("episodes").select("id,story_id,episode_number,title,cover_url,duration_seconds"),
   db.from("media_assets").select("*").order("created_at",{ascending:false}),
-  db.from("admin_profiles").select("user_id,display_name,created_at").order("created_at")
+  db.from("admin_profiles").select("user_id,display_name,created_at").order("created_at"),
+  db.from("subscription_plans").select("*").order("sort_order")
  ]);
- for(const r of [catsRes,storiesRes,epsRes,mediaRes,usersRes])if(r.error)throw r.error;
- const cats=catsRes.data||[],stories=storiesRes.data||[],eps=epsRes.data||[],media=mediaRes.data||[];
+ for(const r of [catsRes,storiesRes,epsRes,mediaRes,usersRes,plansRes])if(r.error)throw r.error;
+ const cats=catsRes.data||[],stories=storiesRes.data||[],eps=epsRes.data||[],media=mediaRes.data||[],plans=plansRes.data||[];
+ $("subscriptionRows").innerHTML=plans.map(p=>'<tr><td>'+escapeHtml(p.name)+'</td><td>'+Number(p.price_fcfa).toLocaleString("fr-FR")+' FCFA'+(p.billing_period==="free"?"":" / mois")+'</td><td>'+(p.dramas_per_month==null?"Illimité":p.dramas_per_month)+'</td><td>'+(p.episodes_per_day==null?"Illimité":p.episodes_per_day)+'</td><td>'+(p.texts_copy_per_day==null?"Illimité":p.texts_copy_per_day)+'</td><td>'+(p.images_download_per_day==null?"Illimité":p.images_download_per_day)+'</td><td>'+(p.premium_access?"Oui":"Non")+'</td><td>'+(p.ads_enabled?"Oui":"Non")+'</td></tr>').join("")||'<tr><td colspan="8">Aucune formule.</td></tr>';
  $("categoryRows").innerHTML=cats.map(c=>'<tr><td>'+escapeHtml(c.name)+'</td><td>'+(c.category_type==="origin"?"Origine":"Genre")+'</td><td>'+escapeHtml(c.slug)+'</td><td>'+escapeHtml(c.description||"—")+'</td><td><button class="quiet" data-edit-category="'+c.id+'">Modifier</button> <button class="quiet" data-delete-category="'+c.id+'">Supprimer</button></td></tr>').join("")||'<tr><td colspan="5">Aucune catégorie.</td></tr>';
  $("storyCategory").innerHTML=cats.filter(c=>c.category_type==="genre").map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
  $("storyOrigin").innerHTML=cats.filter(c=>c.category_type==="origin").map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
