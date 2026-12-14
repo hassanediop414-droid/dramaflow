@@ -53,12 +53,28 @@ async function activate(session){
 }
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;
- const out=document.getElementById("authMessage");message(out,"Connexion en cours…");
- const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("loginEmail").value.trim(),password:document.getElementById("loginPassword").value});
- btn.disabled=false;
- if(error){message(out,error.message,true);return}
- await activate(data.session);
+ const form=e.currentTarget;
+ const btn=form.querySelector('button[type="submit"]');
+ const out=document.getElementById("authMessage");
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ btn.disabled=true;
+ btn.textContent="Connexion…";
+ message(out,"Demande de connexion envoyée…");
+ try {
+  if(!email || !password) throw new Error("Saisissez votre adresse e-mail et votre mot de passe.");
+  const result=await db.auth.signInWithPassword({email,password});
+  if(result.error) throw result.error;
+  if(!result.data || !result.data.session) throw new Error("Supabase n'a pas renvoyé de session. Vérifiez les identifiants.");
+  message(out,"Connexion réussie. Ouverture de l'administration…");
+  await activate(result.data.session);
+ } catch(error) {
+  console.error("DramasAfrica login:",error);
+  message(out,"Échec de connexion : "+(error && error.message ? error.message : String(error)),true);
+ } finally {
+  btn.disabled=false;
+  btn.textContent="Se connecter";
+ }
 });
 logoutBtn.addEventListener("click",async()=>{await db.auth.signOut();setLocked(true)});
 document.getElementById("storyCreateForm").addEventListener("submit",async e=>{
