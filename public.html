@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17345f">
+  <meta name="description" content="DramasAfrica — bibliothèque de scripts et d'images pour les créateurs de dramas.">
+  <title>DramasAfrica — Imagine. Écris. Réalise.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+<!-- DramasAfrica detail pages release -->
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="DramasAfrica accueil"><span class="brand-mark">D</span><span>DRAMAS<span class="gold">AFRICA</span></span></a>
+    <nav class="desktop-nav" aria-label="Navigation principale">
+      <a class="active" href="#accueil">Accueil</a><a href="#catalogue">Explorer</a><a href="#comment">Comment ça marche</a><a href="#abonnements">Abonnements</a>
+    </nav>
+    <div class="top-actions">
+      <select id="language" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="it">IT</option><option value="pt">PT</option></select>
+      <a class="login-link" href="admin.html">Connexion</a>
+      <a class="btn btn-small" href="#catalogue">Explorer les scripts</a>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
+  </header>
+
+  <main>
+    <section class="hero" id="accueil">
+      <div class="hero-glow"></div>
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> POUR LES CRÉATEURS D'HISTOIRES</span>
+        <h1>Chaque grande série<br>commence par <em>une histoire.</em></h1>
+        <p>Découvrez des concepts de dramas, des scripts et des univers visuels pour donner vie à vos prochaines créations.</p>
+        <div class="hero-buttons"><a class="btn" href="#catalogue">Découvrir la bibliothèque <span>↗</span></a><a class="text-link" href="#comment">Comment ça marche <span>→</span></a></div>
+        <div class="hero-proof"><div class="avatars"><i>D</i><i>✦</i><i>F</i></div><span>Un espace pensé pour les auteurs et réalisateurs indépendants</span></div>
+      </div>
+      <div class="hero-art" aria-label="Illustration abstraite d'un univers de cinéma">
+        <div class="poster poster-back"><span>THE NEXT<br>CHAPTER</span><small>AN ORIGINAL STORY</small></div>
+        <div class="poster poster-front"><div class="poster-sun"></div><span class="poster-kicker">A DRAMAFLOW STORY</span><strong>BEYOND<br>THE<br>SILENCE</strong><small>UNE HISTOIRE RESTE À ÉCRIRE</small></div>
+        <div class="art-label"><span class="label-dot"></span> YOUR NEXT STORY STARTS HERE</div>
+      </div>
+    </section>
+
+    <section class="stats-strip"><div><strong>04</strong><span>Univers dramatiques</span></div><div><strong>05</strong><span>Langues prévues</span></div><div><strong>14</strong><span>Épisodes par drama</span></div><div><strong>2 <small>min</small></strong><span>Durée cible d'un drama</span></div></section>
+
+    <section class="section" id="catalogue"><div class="section-heading"><div><span class="eyebrow">DRAMASAFRICA</span><h2>Tous les <em>dramas.</em></h2><p>Choisissez une histoire pour découvrir ses épisodes.</p></div></div></section>
+
+    <section class="section featured" id="dramas">
+      <div class="section-heading"><div><span class="eyebrow">CATALOGUE</span><h2>Choisissez votre <em>drama.</em></h2><p>Chaque affiche ouvre la liste de ses épisodes.</p></div></div>
+      <div class="catalog-tools"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Rechercher un univers..." aria-label="Rechercher un drama"></label></div>
+      <div class="drama-grid" id="dramaGrid"><p class="loading-state">Chargement des dramas…</p></div>
+      <p class="empty-state" id="emptyState" hidden></p>
+    </section>
+
+    <section class="section pricing-section" id="abonnements"><div class="section-heading"><div><span class="eyebrow">CHOISISSEZ VOTRE ACCÈS</span><h2>Des offres pour chaque <em>créateur.</em></h2><p>Consultez les scénarios, copiez les textes et téléchargez les images selon votre formule.</p></div></div><div class="pricing-grid" id="subscriptionPlans"><p class="loading-state">Chargement des abonnements…</p></div><p class="pricing-note">Les offres et leurs limites sont affichées ici. L’activation des paiements et le contrôle des quotas par compte seront raccordés à l’espace membre avant l’ouverture commerciale.</p></section>
+
+    <section class="creator-band" id="comment"><div><span class="eyebrow">VOTRE PROCHAIN PROJET</span><h2>Une idée mérite<br>de devenir <em>une histoire.</em></h2><p>Parcourez les concepts, étudiez les scripts et explorez les références visuelles pour préparer votre propre production.</p></div><a class="btn" href="#catalogue">Explorer DramasAfrica ↗</a></section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">D</span><span>DRAMAS<span class="gold">AFRICA</span></span></a><p>La bibliothèque créative des auteurs et réalisateurs de dramas.</p><span class="copyright">© <span id="year"></span> DramasAfrica. Tous droits réservés.</span></footer>
+
+  <dialog id="previewDialog"><button class="dialog-close" id="dialogClose" aria-label="Fermer">×</button><span class="eyebrow">APERÇU DU CONCEPT</span><h2 id="dialogTitle"></h2><p>Cette fiche est un exemple de démonstration. Le script complet, les épisodes et les images seront ajoutés par l'administrateur avec les droits de diffusion appropriés.</p><div class="dialog-meta"><span>14 épisodes</span><span>Durée cible : 20 minutes</span><span>Images associées à venir</span></div><button class="btn" id="copyConcept">Copier le résumé</button></dialog>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
