@@ -12,11 +12,18 @@
 <footer>© <span id="year"></span> DramasAfrica · Administration</footer></main><script type="module">
 (async function(){
   const status=document.getElementById("statusNotice");
+  let bootstrapError=false;
   function diagnostic(text){
+    bootstrapError=true;
     status.textContent=text;
     status.style.background="#fff0f0";
     status.style.color="#a33";
   }
+  // Prevent a native form reload even if the application script fails to bind.
+  document.getElementById("loginForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    status.textContent="Clic détecté. Vérification du module de connexion…";
+  },true);
   window.addEventListener("error",function(e){
     const detail=e.error && e.error.stack ? e.error.stack : (e.message||"Erreur inconnue");
     diagnostic("Erreur JavaScript : "+detail+" | fichier : "+(e.filename||"inconnu")+" | ligne : "+(e.lineno||"?"));
@@ -25,16 +32,13 @@
     const r=e.reason;
     diagnostic("Erreur asynchrone : "+(r && r.stack ? r.stack : (r && r.message ? r.message : String(r))));
   });
-  document.getElementById("loginForm").addEventListener("submit",function(){
-    status.textContent="Clic détecté. Initialisation de la connexion…";
-  });
   try {
     const module=await import("https://esm.sh/@supabase/supabase-js@2");
     if(!module || typeof module.createClient!=="function") throw new Error("La fonction createClient est absente du module Supabase.");
     window.supabase={createClient:module.createClient};
     const app=document.createElement("script");
     app.src="admin.js?v=20261214-7";
-    app.onload=function(){status.textContent="Module de connexion chargé. Vous pouvez vous connecter.";};
+    app.onload=function(){if(!bootstrapError)status.textContent="Module de connexion chargé. Vous pouvez vous connecter.";};
     app.onerror=function(){diagnostic("Le fichier admin.js n'a pas pu être chargé depuis le site.");};
     document.body.appendChild(app);
   } catch(error) {
