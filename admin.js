@@ -49,6 +49,8 @@ async function activate(session){
   return;
  }
  setLocked(false);
+ show("dashboard");
+ message(document.getElementById("authMessage"),"Connexion réussie. Bienvenue dans DramasAfrica.");
  try{await loadData()}catch(e){statusNotice.textContent="Erreur de chargement : "+e.message+" (vérifiez l'accès Data API)."}
 }
 document.getElementById("loginForm").addEventListener("submit",async e=>{
