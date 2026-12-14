@@ -21,7 +21,7 @@ function setLocked(locked){
 async function loadData(){
  const [catsRes,storiesRes,epsRes,mediaRes,usersRes]=await Promise.all([
   db.from("categories").select("*").order("sort_order"),
-  db.from("stories").select("*, categories(name), origin_category:categories!stories_origin_category_id_fkey(name)").order("created_at",{ascending:false}),
+  db.from("stories").select("*, genre_category:categories!stories_category_id_fkey(name), origin_category:categories!stories_origin_category_id_fkey(name)").order("created_at",{ascending:false}),
   db.from("episodes").select("id,story_id,episode_number,title"),
   db.from("media_assets").select("*").order("created_at",{ascending:false}),
   db.from("admin_profiles").select("user_id,display_name,created_at").order("created_at")
@@ -32,7 +32,7 @@ async function loadData(){
  $("storyCategory").innerHTML=cats.filter(c=>c.category_type==="genre").map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
  $("storyOrigin").innerHTML=cats.filter(c=>c.category_type==="origin").map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
  $("mediaStory").innerHTML='<option value="">Aucun scénario</option>'+stories.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.title)+'</option>').join("");
- const rows=stories.map(x=>'<tr><td>'+escapeHtml(x.title)+'</td><td>'+escapeHtml(x.categories?.name||"—")+'</td><td>'+eps.filter(e=>e.story_id===x.id).length+'</td><td><i class="status">'+escapeHtml(x.status)+'</i></td></tr>').join("")||'<tr><td colspan="4">Aucun scénario enregistré.</td></tr>';
+ const rows=stories.map(x=>'<tr><td>'+escapeHtml(x.title)+'</td><td>'+escapeHtml(x.genre_category?.name||"—")+'</td><td>'+eps.filter(e=>e.story_id===x.id).length+'</td><td><i class="status">'+escapeHtml(x.status)+'</i></td></tr>').join("")||'<tr><td colspan="4">Aucun scénario enregistré.</td></tr>';
  $("dashboardRows").innerHTML=rows;
  $("storyRows").innerHTML=stories.map(x=>'<tr><td>'+escapeHtml(x.title)+'</td><td>'+escapeHtml(x.categories?.name||"—")+'</td><td>'+eps.filter(e=>e.story_id===x.id).length+' épisode(s) <button class="quiet" data-episodes="'+x.id+'">Gérer</button></td><td><i class="status">'+escapeHtml(x.status)+'</i> <button class="quiet" data-edit-story="'+x.id+'">Modifier</button> <button class="quiet" data-delete-story="'+x.id+'">Supprimer</button></td></tr>').join("")||'<tr><td colspan="4">Aucun scénario.</td></tr>';
  const stats=document.querySelectorAll(".stats article strong");
