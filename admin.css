@@ -364,7 +364,7 @@ footer{padding:25px 0;color:#a9b8d6;font-size:10px;border-top:1px solid #243966;
 
 /* Scénarios : fiche compacte sans panneau blanc */
 #view-stories{background:transparent!important;padding:0!important;min-height:0!important}
-#view-stories .view-head,#view-stories .form-panel{display:none!important}
+#view-stories:has(.drama-summary) .view-head,#view-stories:has(.drama-summary) .form-panel{display:none!important}
 #view-stories .drama-summary{display:flex;align-items:center;gap:16px;padding:0;margin:8px 0;background:transparent!important;border:0!important;box-shadow:none!important;color:#f6f8ff}
 #view-stories .drama-summary-media{flex:0 0 92px;width:92px}
 #view-stories .drama-summary-cover{display:block;width:92px;height:132px;object-fit:cover;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
