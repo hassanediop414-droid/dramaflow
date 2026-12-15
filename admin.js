@@ -52,44 +52,67 @@ const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégo
 function renderStoriesWorkspace(){
  const target=$("view-stories");
  if(!target)return;
- target.innerHTML='<div class="view-head"><div><h2>Premier drama</h2><p>Ajoutez la couverture principale et le titre de votre drama.</p></div></div><section class="panel form-panel"><form id="newDramaForm"><label>Nom du drama<input id="newDramaTitle" required value="La Reine des Cendres"></label><label>Résumé (facultatif)<textarea id="newDramaSynopsis" rows="3" placeholder="Résumé officiel du drama"></textarea></label><label>Couverture principale<input id="newDramaCover" type="file" accept="image/*" required></label><p class="form-hint">La couverture sera affichée sur la première interface publique. Les épisodes seront ajoutés ensuite.</p><button class="primary" type="submit">Enregistrer le drama</button><p id="newDramaMessage" role="status" aria-live="polite"></p></form></section>';
- const form=$("newDramaForm");
+ target.innerHTML='<div class="view-head"><div><h2>Premier drama</h2><p>Modifiez le titre et le résumé. La couverture actuelle est conservée si vous ne choisissez pas une nouvelle image.</p></div></div><section class="panel form-panel"><form id="newDramaForm"><label>Nom du drama<input id="newDramaTitle" required value="La Reine des Cendres"></label><label>Résumé (facultatif)<textarea id="newDramaSynopsis" rows="3" placeholder="Résumé officiel du drama"></textarea></label><div id="currentDramaCover"></div><label>Remplacer la couverture (facultatif)<input id="newDramaCover" type="file" accept="image/*"></label><p class="form-hint">La couverture actuelle reste utilisée si aucun nouveau fichier n’est choisi.</p><button class="primary" type="submit">Enregistrer les modifications</button><p id="newDramaMessage" role="status" aria-live="polite"></p></form></section>';
+ const form=$("newDramaForm"),slug=slugify("La Reine des Cendres");
+ let existingStory=null;
+ (async()=>{
+  try{
+   const {data,error}=await db.from("stories").select("id,title,slug,synopsis,cover_url").eq("slug",slug).maybeSingle();
+   if(error)throw error;
+   existingStory=data;
+   if(data){
+    $("newDramaTitle").value=data.title||"La Reine des Cendres";
+    $("newDramaSynopsis").value=data.synopsis||"";
+    $("currentDramaCover").innerHTML=data.cover_url?'<p class="form-hint">Couverture actuellement enregistrée :</p><img src="'+escapeHtml(data.cover_url)+'" alt="Couverture actuelle de '+escapeHtml(data.title)+'" style="display:block;max-width:180px;width:100%;height:auto;border-radius:10px;margin:8px 0 16px">':'<p class="form-hint">Aucune couverture enregistrée pour ce drama.</p>';
+   }else $("currentDramaCover").innerHTML='<p class="form-hint">Aucun drama enregistré sous ce titre. Choisissez une couverture pour le créer.</p>';
+  }catch(error){message($("newDramaMessage"),"Impossible de charger le drama : "+(error.message||String(error)),true);}
+ })();
  form.addEventListener("submit",async e=>{
   e.preventDefault();
   const button=form.querySelector('button[type="submit"]'),out=$("newDramaMessage");
   const titleValue=$("newDramaTitle").value.trim(),file=$("newDramaCover").files?.[0];
-  if(!titleValue||!file)return message(out,"Ajoutez le titre et la couverture.",true);
-  if(!file.type.startsWith("image/"))return message(out,"Choisissez un fichier image.",true);
-  button.disabled=true;button.textContent="Enregistrement…";message(out,"Import de la couverture…");
-  const path="covers/"+Date.now()+"-"+slugify(file.name);
+  if(!titleValue)return message(out,"Saisissez le nom du drama.",true);
+  if(file&&!file.type.startsWith("image/"))return message(out,"Choisissez un fichier image.",true);
+  button.disabled=true;button.textContent="Enregistrement…";
+  let path=null;
   try{
-   const slug=slugify(titleValue);
-   const {data:existing,error:lookupError}=await db.from("stories").select("id,cover_url").eq("slug",slug).maybeSingle();
-   if(lookupError)throw lookupError;
-   const {error:uploadError}=await db.storage.from("dramas-media").upload(path,file,{upsert:false,contentType:file.type});
-   if(uploadError)throw uploadError;
-   const coverUrl=db.storage.from("dramas-media").getPublicUrl(path).data.publicUrl;
-   const storyPayload={title:titleValue,slug,synopsis:$("newDramaSynopsis").value.trim(),cover_url:coverUrl,status:"published"};
-   let storyId;
-   if(existing){
-    const {error:storyError}=await db.from("stories").update(storyPayload).eq("id",existing.id);
-    if(storyError){await db.storage.from("dramas-media").remove([path]);throw storyError;}
-    storyId=existing.id;
-   }else{
-    const {data:story,error:storyError}=await db.from("stories").insert(storyPayload).select("id").single();
-    if(storyError){await db.storage.from("dramas-media").remove([path]);throw storyError;}
-    storyId=story.id;
+   const newSlug=slugify(titleValue);
+   let coverUrl=existingStory?.cover_url||null;
+   if(file){
+    message(out,"Import de la nouvelle couverture…");
+    path="covers/"+Date.now()+"-"+slugify(file.name);
+    const {error:uploadError}=await db.storage.from("dramas-media").upload(path,file,{upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    coverUrl=db.storage.from("dramas-media").getPublicUrl(path).data.publicUrl;
    }
-   const {data:oldMedia,error:mediaLookupError}=await db.from("media_assets").select("id,file_path").eq("story_id",storyId).is("episode_id",null).limit(1).maybeSingle();
-   if(mediaLookupError)throw mediaLookupError;
-   const mediaPayload={story_id:storyId,title:titleValue+" — couverture principale",file_path:path,media_type:"image"};
-   const mediaResult=oldMedia?await db.from("media_assets").update(mediaPayload).eq("id",oldMedia.id):await db.from("media_assets").insert(mediaPayload);
-   if(mediaResult.error)throw mediaResult.error;
-   if(oldMedia?.file_path&&oldMedia.file_path!==path)await db.storage.from("dramas-media").remove([oldMedia.file_path]);
-   message(out,existing?"Le drama existant a été mis à jour. La couverture est enregistrée.":"Le drama a été créé. La couverture est enregistrée.");
-   form.reset();$("newDramaTitle").value=titleValue;
-  }catch(error){message(out,"Échec de l'enregistrement : "+(error.message||String(error)),true);}
-  finally{button.disabled=false;button.textContent="Enregistrer le drama";}
+   if(!existingStory&&!coverUrl)throw new Error("Choisissez une couverture pour créer le drama.");
+   const payload={title:titleValue,slug:newSlug,synopsis:$("newDramaSynopsis").value.trim(),cover_url:coverUrl,status:"published"};
+   let storyId;
+   if(existingStory){
+    const {error}=await db.from("stories").update(payload).eq("id",existingStory.id);
+    if(error)throw error;
+    storyId=existingStory.id;
+   }else{
+    const {data,error}=await db.from("stories").insert(payload).select("id").single();
+    if(error)throw error;
+    storyId=data.id;
+   }
+   if(file){
+    const {data:oldMedia,error:mediaLookupError}=await db.from("media_assets").select("id,file_path").eq("story_id",storyId).is("episode_id",null).limit(1).maybeSingle();
+    if(mediaLookupError)throw mediaLookupError;
+    const mediaPayload={story_id:storyId,title:titleValue+" — couverture principale",file_path:path,media_type:"image"};
+    const result=oldMedia?await db.from("media_assets").update(mediaPayload).eq("id",oldMedia.id):await db.from("media_assets").insert(mediaPayload);
+    if(result.error)throw result.error;
+    if(oldMedia?.file_path&&oldMedia.file_path!==path)await db.storage.from("dramas-media").remove([oldMedia.file_path]);
+   }
+   message(out,existingStory?"Modifications enregistrées. La couverture actuelle a été conservée si aucune nouvelle image n’a été choisie.":"Drama créé avec succès.");
+   existingStory={...existingStory,...payload,id:storyId};
+   $("currentDramaCover").innerHTML=coverUrl?'<p class="form-hint">Couverture actuellement enregistrée :</p><img src="'+escapeHtml(coverUrl)+'" alt="Couverture actuelle" style="display:block;max-width:180px;width:100%;height:auto;border-radius:10px;margin:8px 0 16px">':"";
+   $("newDramaCover").value="";
+  }catch(error){
+   if(path)await db.storage.from("dramas-media").remove([path]);
+   message(out,"Échec de l’enregistrement : "+(error.message||String(error)),true);
+  }finally{button.disabled=false;button.textContent="Enregistrer les modifications";}
  });
 }
 function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;const status=document.getElementById("statusNotice"),footer=document.querySelector("footer");if(status)status.hidden=name==="stories";if(footer)footer.hidden=name==="stories";if(name==="stories")renderStoriesWorkspace();sidebar.classList.remove("open");window.scrollTo(0,0)}
