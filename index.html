@@ -115,7 +115,7 @@ content.innerHTML='<section class="subpage" aria-labelledby="settings-title"><di
 document.getElementById("settings-back").addEventListener("click",function(){showPage("profil");});
 const root=document.getElementById("settings-content");
 let group=settingsGroup(root,"Abonnement et compte");
-group.append(settingsAction("Gestion des abonnés","Consulter les options d'abonnement",showSubscriptionPage,false));
+group.append(settingsAction("Gestion des abonnés","Consulter les options d&#39;abonnement",showSubscriptionPage,false));
 group.append(settingsAction("Suppression de compte","Demander la suppression de votre compte",showDeleteAccountPage,true));
 group=settingsGroup(root,"Stockage");
 group.append(settingsAction("Vider le cache","Libérer l'espace temporaire de l'application",clearAppCache,false));
@@ -135,12 +135,12 @@ let removed=0;try{if("caches" in window){const names=await caches.keys();await P
 const note=document.createElement("p");note.className="settings-message";note.textContent=removed?"Le cache temporaire a été vidé.":"Aucun cache temporaire de l'application n'a été trouvé.";const root=document.getElementById("settings-content");root.append(note);
 }
 function showSubscriptionPage(){
-content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="sub-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">Gestion des abonnés</h1></div><div class="settings-list"><div class="setting-row"><span class="setting-copy"><span class="setting-title">Abonnez-vous à DramasAfrica</span><span class="setting-detail">Profitez de vos séries et contenus avec une formule d'abonnement.</span></span></div></div><p class="settings-message">Choisissez votre formule pour accéder aux avantages réservés aux abonnés. Les offres seront affichées ici dès que le système d'abonnement sera activé.</p><button class="settings-primary" id="subscribe-now" type="button">S'abonner maintenant</button>';
+content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="sub-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">Gestion des abonnés</h1></div><div class="settings-list"><div class="setting-row"><span class="setting-copy"><span class="setting-title">Abonnez-vous à DramasAfrica</span><span class="setting-detail">Profitez de vos séries et contenus avec une formule d&#39;abonnement.</span></span></div></div><p class="settings-message">Choisissez votre formule pour accéder aux avantages réservés aux abonnés. Les offres seront affichées ici dès que le système d&#39;abonnement sera activé.</p><button class="settings-primary" id="subscribe-now" type="button">S&#39;abonner maintenant</button>';
 document.getElementById("sub-back").addEventListener("click",showSettingsPage);
 document.getElementById("subscribe-now").addEventListener("click",function(){const n=document.createElement("p");n.className="settings-message";n.textContent="Le paiement et l'activation des abonnements ne sont pas encore disponibles.";content.querySelector(".subpage").append(n);});
 }
 function showDeleteAccountPage(){
-content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="delete-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">Suppression de compte</h1></div><p class="settings-message">La suppression d'un compte est définitive. Elle peut entraîner la perte de vos informations et préférences.</p><p class="subpage-note">Le compte DramasAfrica n’est pas encore relié à un système de gestion des utilisateurs. Aucune suppression ne sera effectuée depuis cette page pour le moment.</p><button class="settings-primary" id="delete-request" type="button">Compris</button></section>';
+content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="delete-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">Suppression de compte</h1></div><p class="settings-message">La suppression d&#39;un compte est définitive. Elle peut entraîner la perte de vos informations et préférences.</p><p class="subpage-note">Le compte DramasAfrica n’est pas encore relié à un système de gestion des utilisateurs. Aucune suppression ne sera effectuée depuis cette page pour le moment.</p><button class="settings-primary" id="delete-request" type="button">Compris</button></section>';
 document.getElementById("delete-back").addEventListener("click",showSettingsPage);
 document.getElementById("delete-request").addEventListener("click",showSettingsPage);
 }
