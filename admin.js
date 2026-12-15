@@ -52,7 +52,7 @@ const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégo
 function renderDramaSummary(story){
  const target=$("view-stories");
  const cover=story.cover_url?'<img class="drama-summary-cover" src="'+escapeHtml(story.cover_url)+'" alt="Couverture de '+escapeHtml(story.title)+'">':'';
- target.innerHTML='<button type="button" class="quiet" id="backToStories" style="margin-bottom:18px">← Retour aux scénarios</button><div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div><section id="episodeManager" style="margin-top:28px"><h2 style="font-family:inherit;font-size:20px;margin:0 0 6px">Les 15 épisodes</h2><div id="episodeSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"></div></section>';
+ target.innerHTML='<button type="button" class="quiet" id="backToStories" style="margin-bottom:18px">← Retour aux scénarios</button><div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div><section id="episodeManager" style="margin-top:28px"><h2 style="font-family:inherit;font-size:20px;margin:0 0 6px">Épisodes du drama</h2><div id="episodeSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"></div></section>';
  $("backToStories").addEventListener("click",renderStoriesWorkspace);
  renderEpisodeManager(story);
 }
@@ -64,7 +64,7 @@ async function renderEpisodeManager(story){
   const {data,error}=await db.from("episodes").select("id,story_id,episode_number,title,synopsis,content,cover_url,duration_seconds").eq("story_id",story.id).order("episode_number");
   if(error)throw error;
   const episodes=data||[];
-  slots.innerHTML=Array.from({length:15},(_,i)=>{
+  slots.innerHTML=Array.from({length:Math.max(20,episodes.reduce((max,ep)=>Math.max(max,ep.episode_number||0),0))},(_,i)=>{
    const n=i+1,ep=episodes.find(x=>x.episode_number===n);
    const cover=ep?.cover_url?'<img src="'+escapeHtml(ep.cover_url)+'" alt="" style="width:54px;height:72px;object-fit:cover;border-radius:7px">':'<div style="width:54px;height:72px;border-radius:7px;background:#193765;display:grid;place-items:center;color:#9db5da;font-size:22px">＋</div>';
    return '<article style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;display:flex;gap:11px;align-items:center;min-width:0"><div>'+cover+'</div><div style="min-width:0;flex:1"><strong style="display:block;color:#fff">Épisode '+n+'</strong><span style="display:block;color:#b8c7df;font-size:13px;overflow-wrap:anywhere">'+(ep?escapeHtml(ep.title):'Pas encore ajouté')+'</span><button type="button" class="quiet" data-edit-episode="'+n+'" style="margin-top:8px">'+(ep?'Modifier':'＋ Ajouter')+'</button></div></article>';
