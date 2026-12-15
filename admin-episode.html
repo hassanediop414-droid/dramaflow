@@ -40,7 +40,7 @@ try{
  $("episodeSynopsis").value=episode?.synopsis||"";
  $("episodeContent").value=episode?.content||"";
  if(episode){
-  const normalized=String(episode.content||"").replace(/\\\\n/g,"\\n").replace(/\\r\\n/g,"\\n");
+  const normalized=String(episode.content||"").split(String.fromCharCode(92)+"n").join(String.fromCharCode(10)).replace(/\r\n/g,"\n");
   $("readerDrama").textContent=story.title+" · ÉPISODE "+episode.episode_number;
   $("readerTitle").textContent=episode.title||"Sans titre";
   $("readerSynopsis").textContent=episode.synopsis||"";
