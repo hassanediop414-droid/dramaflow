@@ -127,10 +127,6 @@ function openEpisodeEditor(story,number,episode){
  });
 }
 
- const target=$("view-stories");
- const cover=story.cover_url?'<img class="drama-summary-cover" src="'+escapeHtml(story.cover_url)+'" alt="Couverture de '+escapeHtml(story.title)+'">':'';
- target.innerHTML='<div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div>';
-}
 function renderStoriesWorkspace(){
  const target=$("view-stories");
  if(!target)return;
