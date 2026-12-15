@@ -52,7 +52,8 @@ const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégo
 function renderDramaSummary(story){
  const target=$("view-stories");
  const cover=story.cover_url?'<img class="drama-summary-cover" src="'+escapeHtml(story.cover_url)+'" alt="Couverture de '+escapeHtml(story.title)+'">':'';
- target.innerHTML='<div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div><section id="episodeManager" style="margin-top:28px"><h2 style="font-family:inherit;font-size:20px;margin:0 0 6px">Les 15 épisodes</h2><p style="margin:0 0 16px;color:#b8c7df">Ajoutez les épisodes un par un. Chaque épisode peut avoir sa couverture, son résumé et son scénario.</p><div id="episodeSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"></div></section>';
+ target.innerHTML='<button type="button" class="quiet" id="backToStories" style="margin-bottom:18px">← Retour aux scénarios</button><div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div><section id="episodeManager" style="margin-top:28px"><h2 style="font-family:inherit;font-size:20px;margin:0 0 6px">Les 15 épisodes</h2><p style="margin:0 0 16px;color:#b8c7df">Ajoutez les épisodes un par un. Chaque épisode peut avoir sa couverture, son résumé et son scénario.</p><div id="episodeSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"></div></section>';
+ $("backToStories").addEventListener("click",renderStoriesWorkspace);
  renderEpisodeManager(story);
 }
 async function renderEpisodeManager(story){
@@ -130,64 +131,24 @@ function openEpisodeEditor(story,number,episode){
 function renderStoriesWorkspace(){
  const target=$("view-stories");
  if(!target)return;
- target.innerHTML='<div class="view-head"><div><h2>Premier drama</h2><p>Modifiez le titre et le résumé. La couverture actuelle est conservée si vous ne choisissez pas une nouvelle image.</p></div></div><section class="panel form-panel"><form id="newDramaForm"><label>Nom du drama<input id="newDramaTitle" required value="La Reine des Cendres"></label><label>Résumé (facultatif)<textarea id="newDramaSynopsis" rows="3" placeholder="Résumé officiel du drama"></textarea></label><div id="currentDramaCover"></div><label>Remplacer la couverture (facultatif)<input id="newDramaCover" type="file" accept="image/*"></label><p class="form-hint">La couverture actuelle reste utilisée si aucun nouveau fichier n’est choisi.</p><button class="primary" type="submit">Enregistrer les modifications</button><p id="newDramaMessage" role="status" aria-live="polite"></p></form></section>';
- const form=$("newDramaForm"),slug=slugify("La Reine des Cendres");
- let existingStory=null;
+ target.innerHTML='<div class="view-head"><div><h2>Scénarios</h2><p>Sélectionnez un drama pour ouvrir sa fiche et gérer ses épisodes.</p></div></div><div id="storyLibrary"><p>Chargement des scénarios…</p></div>';
  (async()=>{
+  const library=$("storyLibrary");
   try{
-   const {data,error}=await db.from("stories").select("id,title,slug,synopsis,cover_url").eq("slug",slug).maybeSingle();
+   const {data,error}=await db.from("stories").select("id,title,slug,synopsis,cover_url,status").order("created_at",{ascending:false});
    if(error)throw error;
-   existingStory=data;
-   if(data){renderDramaSummary(data);return;}
-   $("currentDramaCover").innerHTML='<p class="form-hint">Aucune couverture enregistrée pour ce drama. Choisissez une couverture pour le créer.</p>';
-  }catch(error){message($("newDramaMessage"),"Impossible de charger le drama : "+(error.message||String(error)),true);}
+   const stories=data||[];
+   if(!stories.length){library.innerHTML='<p class="empty">Aucun scénario enregistré.</p>';return;}
+   library.innerHTML=stories.map(story=>{
+    const cover=story.cover_url?'<img src="'+escapeHtml(story.cover_url)+'" alt="Couverture de '+escapeHtml(story.title)+'" style="width:76px;height:100px;object-fit:cover;border-radius:9px">':'<div style="width:76px;height:100px;border-radius:9px;background:#193765;display:grid;place-items:center;color:#9db5da">D</div>';
+    return '<button type="button" data-open-story="'+escapeHtml(story.id)+'" style="display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:14px;margin:0 0 12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.055);color:inherit;cursor:pointer">'+cover+'<span style="display:block;min-width:0"><strong style="display:block;color:#fff;font-size:16px;margin-bottom:6px">'+escapeHtml(story.title)+'</strong><span style="display:block;color:#b8c7df;font-size:13px;line-height:1.45">'+escapeHtml(story.synopsis||"Aucun résumé ajouté.")+'</span><span style="display:block;margin-top:8px;color:#9dbbff;font-size:13px">Ouvrir le drama →</span></span></button>';
+   }).join("");
+   library.querySelectorAll("[data-open-story]").forEach(button=>button.addEventListener("click",()=>{
+    const selected=stories.find(item=>item.id===button.dataset.openStory);
+    if(selected)renderDramaSummary(selected);
+   }));
+  }catch(error){library.innerHTML='<p style="color:#ffb5b5">Impossible de charger les scénarios : '+escapeHtml(error.message||String(error))+'</p>';}
  })();
- form.addEventListener("submit",async e=>{
-  e.preventDefault();
-  const button=form.querySelector('button[type="submit"]'),out=$("newDramaMessage");
-  const titleValue=$("newDramaTitle").value.trim(),file=$("newDramaCover").files?.[0];
-  if(!titleValue)return message(out,"Saisissez le nom du drama.",true);
-  if(file&&!file.type.startsWith("image/"))return message(out,"Choisissez un fichier image.",true);
-  button.disabled=true;button.textContent="Enregistrement…";
-  let path=null;
-  try{
-   const newSlug=slugify(titleValue);
-   let coverUrl=existingStory?.cover_url||null;
-   if(file){
-    message(out,"Import de la nouvelle couverture…");
-    path="covers/"+Date.now()+"-"+slugify(file.name);
-    const {error:uploadError}=await db.storage.from("dramas-media").upload(path,file,{upsert:false,contentType:file.type});
-    if(uploadError)throw uploadError;
-    coverUrl=db.storage.from("dramas-media").getPublicUrl(path).data.publicUrl;
-   }
-   if(!existingStory&&!coverUrl)throw new Error("Choisissez une couverture pour créer le drama.");
-   const payload={title:titleValue,slug:newSlug,synopsis:$("newDramaSynopsis").value.trim(),cover_url:coverUrl,status:"published"};
-   let storyId;
-   if(existingStory){
-    const {error}=await db.from("stories").update(payload).eq("id",existingStory.id);
-    if(error)throw error;
-    storyId=existingStory.id;
-   }else{
-    const {data,error}=await db.from("stories").insert(payload).select("id").single();
-    if(error)throw error;
-    storyId=data.id;
-   }
-   if(file){
-    const {data:oldMedia,error:mediaLookupError}=await db.from("media_assets").select("id,file_path").eq("story_id",storyId).is("episode_id",null).limit(1).maybeSingle();
-    if(mediaLookupError)throw mediaLookupError;
-    const mediaPayload={story_id:storyId,title:titleValue+" — couverture principale",file_path:path,media_type:"image"};
-    const result=oldMedia?await db.from("media_assets").update(mediaPayload).eq("id",oldMedia.id):await db.from("media_assets").insert(mediaPayload);
-    if(result.error)throw result.error;
-    if(oldMedia?.file_path&&oldMedia.file_path!==path)await db.storage.from("dramas-media").remove([oldMedia.file_path]);
-   }
-   existingStory={...existingStory,...payload,id:storyId};
-   renderDramaSummary(existingStory);
-  }catch(error){
-   if(path)await db.storage.from("dramas-media").remove([path]);
-   message(out,"Échec de l’enregistrement : "+(error.message||String(error)),true);
-   button.disabled=false;button.textContent="Enregistrer les modifications";
-  }
- });
 }
 function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;const status=document.getElementById("statusNotice"),footer=document.querySelector("footer");if(status)status.hidden=name==="stories";if(footer)footer.hidden=name==="stories";if(name==="stories")renderStoriesWorkspace();sidebar.classList.remove("open");window.scrollTo(0,0)}
 nav.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)show(b.dataset.view)});
