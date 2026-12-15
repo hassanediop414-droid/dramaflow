@@ -55,7 +55,7 @@ function renderDramaSummary(story){
  target.innerHTML='<div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div><section id="episodeManager" style="margin-top:28px"><h2 style="font-family:inherit;font-size:20px;margin:0 0 6px">Les 15 épisodes</h2><p style="margin:0 0 16px;color:#b8c7df">Ajoutez les épisodes un par un. Chaque épisode peut avoir sa couverture, son résumé et son scénario.</p><div id="episodeSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"></div></section>';
  renderEpisodeManager(story);
 }
-async async function renderEpisodeManager(story){
+async function renderEpisodeManager(story){
  const slots=$("episodeSlots");
  if(!slots)return;
  slots.innerHTML='<p>Chargement des épisodes…</p>';
