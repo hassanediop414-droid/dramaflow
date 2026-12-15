@@ -9,7 +9,7 @@
 const SUPABASE_URL="https://ldscmkbdlwatzsmoqqzt.supabase.co",KEY="sb_publishable_OCMerXxYRGmCnAIJGvoXiw_hIfeMuNT";
 const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
 const db=createClient(SUPABASE_URL,KEY,{auth:{storageKey:"dramasafrica-admin-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-const params=new URLSearchParams(location.search),episodeId=params.get("id"),storyId=params.get("story"),number=Number(params.get("number"));
+const params=new URLSearchParams(location.search),episodeId=params.get("id"),number=Number(params.get("number"));let storyId=params.get("story");
 const $=id=>document.getElementById(id);let story=null,episode=null;
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function back(){location.href="admin.html?story="+encodeURIComponent(story?.id||storyId||"");}
