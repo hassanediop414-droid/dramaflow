@@ -8,6 +8,7 @@ const grid = $("dramaGrid");
 const search = $("searchInput");
 const empty = $("emptyState");
 let stories = [];
+let episodeCounts = {};
 
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -18,14 +19,15 @@ function safe(value) {
 function renderStories() {
   const query = (search.value || "").trim().toLocaleLowerCase();
   const filtered = stories.filter((story) => story.title.toLocaleLowerCase().includes(query));
-  grid.innerHTML = filtered.map((story) =>
-    '<a class="drama-card dynamic-drama" href="fiche.html?id=' + encodeURIComponent(story.id) + '">' +
+  grid.innerHTML = filtered.map((story) => {
+    const episodeCount = episodeCounts[story.id] || 0;
+    return '<a class="drama-card dynamic-drama" href="fiche.html?id=' + encodeURIComponent(story.id) + '">' +
       '<div class="dynamic-cover" style="' + (story.cover_url ? 'background-image:url(&quot;' + safe(story.cover_url) + '&quot;)' : '') + '">' +
         '<span>DRAMASAFRICA</span></div>' +
-      '<div class="drama-info"><div><span class="tag">DRAMA</span><span class="duration">15 épisodes · 2 min</span></div>' +
+      '<div class="drama-info"><div><span class="tag">DRAMA</span><span class="duration">' + episodeCount + ' épisodes · 2 min</span></div>' +
       '<h3>' + safe(story.title) + '</h3><p>' + safe(story.synopsis || "Découvrez les épisodes de ce drama.") + '</p>' +
-      '<span class="outline-btn">Voir les épisodes <span>→</span></span></div></a>'
-  ).join("");
+      '<span class="outline-btn">Voir les épisodes <span>→</span></span></div></a>';
+  }).join("");
   empty.hidden = filtered.length > 0;
   empty.textContent = query ? "Aucun drama trouvé." : "Aucun drama n'est encore publié.";
   if (!filtered.length && stories.length === 0) {
@@ -64,15 +66,21 @@ function renderPlans(plans) {
 
 async function init() {
   try {
-    const [plansResult, storiesResult] = await Promise.all([
+    const [plansResult, storiesResult, episodesResult] = await Promise.all([
       db.from("subscription_plans").select("*").eq("active", true).order("sort_order"),
       db.from("stories").select("id,title,slug,synopsis,cover_url,status,created_at")
-        .eq("status", "published").order("created_at", { ascending: false })
+        .eq("status", "published").order("created_at", { ascending: false }),
+      db.from("episodes").select("story_id")
     ]);
     if (plansResult.error) throw plansResult.error;
     if (storiesResult.error) throw storiesResult.error;
+    if (episodesResult.error) throw episodesResult.error;
     renderPlans(plansResult.data || []);
     stories = storiesResult.data || [];
+    episodeCounts = (episodesResult.data || []).reduce((counts, episode) => {
+      counts[episode.story_id] = (counts[episode.story_id] || 0) + 1;
+      return counts;
+    }, {});
     renderStories();
   } catch (error) {
     grid.innerHTML = '<p class="loading-state">Le catalogue est momentanément indisponible.</p>';
