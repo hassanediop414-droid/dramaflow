@@ -148,7 +148,8 @@ function showAboutPage(){
 content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="about-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">À propos de nous</h1></div><div class="settings-list"><div class="setting-row"><span class="setting-copy"><span class="setting-title">DramasAfrica</span><span class="setting-detail">Votre espace de découverte de séries et mini-séries.</span></span></div></div><p class="settings-message">DramasAfrica vous accompagne dans la découverte de nouvelles histoires et de contenus à regarder.</p></section>';
 document.getElementById("about-back").addEventListener("click",showSettingsPage);
 }
-\ndocument.querySelectorAll(".nav-item").forEach(function(item){item.addEventListener("click",function(event){event.preventDefault();showPage(item.getAttribute("href").slice(1));});});
+
+document.querySelectorAll(".nav-item").forEach(function(item){item.addEventListener("click",function(event){event.preventDefault();showPage(item.getAttribute("href").slice(1));});});
 showPage("profil");
 </script>
 </body>
