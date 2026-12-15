@@ -37,6 +37,15 @@ main{min-height:calc(100dvh - 140px);background:radial-gradient(ellipse at 50% 0
 .chevron{color:#8295af;font-size:23px}
 .setting-row:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 .subpage{width:min(100% - 32px,620px);margin:0 auto;padding:22px 0 32px}.subpage-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}.back-button{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font-size:24px}.subpage-title{font-size:21px;font-weight:750;margin:0}.subpage-note{color:var(--muted);font-size:13px;margin:0 0 18px}.language-screen-list{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}.language-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:62px;padding:14px 18px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;text-align:left}.language-option:last-child{border-bottom:0}.language-option.selected{color:var(--blue);font-weight:700}.language-option:focus-visible,.back-button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.settings-switch{width:48px;height:28px;border:0;border-radius:20px;background:#43536a;padding:3px;display:flex;align-items:center;flex:0 0 48px;transition:background .2s}
+.settings-switch::after{content:"";width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.settings-switch[aria-checked="true"]{background:#2875c7}
+.settings-switch[aria-checked="true"]::after{transform:translateX(20px)}
+.settings-action{color:var(--blue);font-size:13px;font-weight:700}
+.settings-danger .setting-title{color:#ff9292}
+.settings-message{padding:13px 15px;border:1px solid rgba(121,174,240,.2);border-radius:12px;background:var(--surface2);color:var(--muted);font-size:13px;line-height:1.5;margin-top:14px}
+.settings-primary{width:100%;padding:15px;border:0;border-radius:12px;background:#2868ad;color:white;font:inherit;font-weight:700;margin-top:14px}
+.settings-secondary{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;margin-top:10px}
 .bottom-nav{position:fixed;z-index:10;left:0;right:0;bottom:0;height:72px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);background:rgba(7,23,45,.97);border-top:1px solid var(--line);backdrop-filter:blur(14px)}
 .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8798b1;text-decoration:none;font-size:10px;font-weight:600;min-width:0}
 .nav-item svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -92,9 +101,54 @@ const profileMarkup=`
 let selectedLanguage="Français";
 const languages=["Français","English","Português","Español","हिन्दी","中文"];
 function updateNavigation(page){document.querySelectorAll(".nav-item").forEach(function(link){const active=link.getAttribute("href")==="#"+page;link.classList.toggle("active",active);if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");});}
-function showPage(page){updateNavigation(page);if(page==="profil"){content.innerHTML=profileMarkup;document.getElementById("current-language").textContent=selectedLanguage;document.getElementById("language-toggle").addEventListener("click",showLanguagePage);}else{content.innerHTML="";}}
+function showPage(page){updateNavigation(page);if(page==="profil"){content.innerHTML=profileMarkup;document.getElementById("current-language").textContent=selectedLanguage;document.getElementById("language-toggle").addEventListener("click",showLanguagePage);document.getElementById("settings-toggle").addEventListener("click",showSettingsPage);}else{content.innerHTML="";}}
 function showLanguagePage(){content.innerHTML='<section class="subpage" aria-labelledby="language-title"><div class="subpage-header"><button class="back-button" id="language-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title" id="language-title">Choisir la langue</h1></div><p class="subpage-note">Sélectionnez la langue de votre choix.</p><div class="language-screen-list" id="language-options"></div></section>';const list=document.getElementById("language-options");languages.forEach(function(language){const button=document.createElement("button");button.type="button";button.className="language-option"+(language===selectedLanguage?" selected":"");const name=document.createElement("span");name.textContent=language;const check=document.createElement("span");check.textContent=language===selectedLanguage?"✓":"";check.className="language-check";button.append(name,check);button.addEventListener("click",function(){selectedLanguage=language;showLanguagePage();});list.appendChild(button);});document.getElementById("language-back").addEventListener("click",function(){showPage("profil");});}
-document.querySelectorAll(".nav-item").forEach(function(item){item.addEventListener("click",function(event){event.preventDefault();showPage(item.getAttribute("href").slice(1));});});
+
+const preferenceDefaults={hidePersonalInfo:false,mobileData:false,personalized:true,doNotSell:true,marketing:false};
+function readPreference(key){try{const raw=localStorage.getItem("dramas-settings-"+key);return raw===null?preferenceDefaults[key]:raw==="true";}catch(e){return preferenceDefaults[key];}}
+function savePreference(key,value){try{localStorage.setItem("dramas-settings-"+key,String(value));}catch(e){}}
+function settingsRow(title,detail,key){const row=document.createElement("div");row.className="setting-row";const copy=document.createElement("span");copy.className="setting-copy";const heading=document.createElement("span");heading.className="setting-title";heading.textContent=title;const sub=document.createElement("span");sub.className="setting-detail";sub.textContent=detail;copy.append(heading,sub);const toggle=document.createElement("button");toggle.type="button";toggle.className="settings-switch";toggle.setAttribute("role","switch");toggle.setAttribute("aria-label",title);function paint(){toggle.setAttribute("aria-checked",String(readPreference(key)));}paint();toggle.addEventListener("click",function(){savePreference(key,!readPreference(key));paint();});row.append(copy,toggle);return row;}
+function settingsAction(title,detail,action,danger){const button=document.createElement("button");button.type="button";button.className="setting-row"+(danger?" settings-danger":"");const copy=document.createElement("span");copy.className="setting-copy";const heading=document.createElement("span");heading.className="setting-title";heading.textContent=title;const sub=document.createElement("span");sub.className="setting-detail";sub.textContent=detail;copy.append(heading,sub);const arrow=document.createElement("span");arrow.className="chevron";arrow.textContent="›";button.append(copy,arrow);button.addEventListener("click",action);return button;}
+function settingsGroup(parent,label){const title=document.createElement("p");title.className="section-label";title.textContent=label;const group=document.createElement("div");group.className="settings-list";parent.append(title,group);return group;}
+function showSettingsPage(){
+content.innerHTML='<section class="subpage" aria-labelledby="settings-title"><div class="subpage-header"><button class="back-button" id="settings-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title" id="settings-title">Paramètres</h1></div><div id="settings-content"></div></section>';
+document.getElementById("settings-back").addEventListener("click",function(){showPage("profil");});
+const root=document.getElementById("settings-content");
+let group=settingsGroup(root,"Abonnement et compte");
+group.append(settingsAction("Gestion des abonnés","Consulter les options d'abonnement",showSubscriptionPage,false));
+group.append(settingsAction("Suppression de compte","Demander la suppression de votre compte",showDeleteAccountPage,true));
+group=settingsGroup(root,"Stockage");
+group.append(settingsAction("Vider le cache","Libérer l'espace temporaire de l'application",clearAppCache,false));
+group=settingsGroup(root,"Confidentialité et préférences");
+group.append(settingsRow("Masquer mes informations personnelles dans les commentaires et les avis","Activer pour ne pas afficher vos informations personnelles","hidePersonalInfo"));
+group.append(settingsRow("Interdiction de vendre ou de partager mes informations personnelles","Activer pour refuser la vente ou le partage de vos données","doNotSell"));
+group=settingsGroup(root,"Lecture et recommandations");
+group.append(settingsRow("Télécharger avec les données mobiles","Autoriser les téléchargements sans Wi-Fi","mobileData"));
+group.append(settingsRow("Recommandation personnalisée","Recevoir des suggestions adaptées à vos goûts","personalized"));
+group=settingsGroup(root,"Communications");
+group.append(settingsRow("J'accepte de recevoir des communications marketing","Recevoir des actualités et offres de DramasAfrica","marketing"));
+group=settingsGroup(root,"À propos");
+group.append(settingsAction("À propos de nous","Découvrir DramasAfrica",showAboutPage,false));
+}
+async function clearAppCache(){
+let removed=0;try{if("caches" in window){const names=await caches.keys();await Promise.all(names.map(async name=>{if(await caches.delete(name))removed++;}));}}catch(e){}
+const note=document.createElement("p");note.className="settings-message";note.textContent=removed?"Le cache temporaire a été vidé.":"Aucun cache temporaire de l'application n'a été trouvé.";const root=document.getElementById("settings-content");root.append(note);
+}
+function showSubscriptionPage(){
+content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="sub-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">Gestion des abonnés</h1></div><div class="settings-list"><div class="setting-row"><span class="setting-copy"><span class="setting-title">Abonnez-vous à DramasAfrica</span><span class="setting-detail">Profitez de vos séries et contenus avec une formule d'abonnement.</span></span></div></div><p class="settings-message">Choisissez votre formule pour accéder aux avantages réservés aux abonnés. Les offres seront affichées ici dès que le système d'abonnement sera activé.</p><button class="settings-primary" id="subscribe-now" type="button">S'abonner maintenant</button>';
+document.getElementById("sub-back").addEventListener("click",showSettingsPage);
+document.getElementById("subscribe-now").addEventListener("click",function(){const n=document.createElement("p");n.className="settings-message";n.textContent="Le paiement et l'activation des abonnements ne sont pas encore disponibles.";content.querySelector(".subpage").append(n);});
+}
+function showDeleteAccountPage(){
+content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="delete-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">Suppression de compte</h1></div><p class="settings-message">La suppression d'un compte est définitive. Elle peut entraîner la perte de vos informations et préférences.</p><p class="subpage-note">Le compte DramasAfrica n’est pas encore relié à un système de gestion des utilisateurs. Aucune suppression ne sera effectuée depuis cette page pour le moment.</p><button class="settings-primary" id="delete-request" type="button">Compris</button></section>';
+document.getElementById("delete-back").addEventListener("click",showSettingsPage);
+document.getElementById("delete-request").addEventListener("click",showSettingsPage);
+}
+function showAboutPage(){
+content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="about-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">À propos de nous</h1></div><div class="settings-list"><div class="setting-row"><span class="setting-copy"><span class="setting-title">DramasAfrica</span><span class="setting-detail">Votre espace de découverte de séries et mini-séries.</span></span></div></div><p class="settings-message">DramasAfrica vous accompagne dans la découverte de nouvelles histoires et de contenus à regarder.</p></section>';
+document.getElementById("about-back").addEventListener("click",showSettingsPage);
+}
+\ndocument.querySelectorAll(".nav-item").forEach(function(item){item.addEventListener("click",function(event){event.preventDefault();showPage(item.getAttribute("href").slice(1));});});
 showPage("profil");
 </script>
 </body>
