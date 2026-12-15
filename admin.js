@@ -52,6 +52,83 @@ const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégo
 function renderDramaSummary(story){
  const target=$("view-stories");
  const cover=story.cover_url?'<img class="drama-summary-cover" src="'+escapeHtml(story.cover_url)+'" alt="Couverture de '+escapeHtml(story.title)+'">':'';
+ target.innerHTML='<div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div><section id="episodeManager" style="margin-top:28px"><h2 style="font-family:inherit;font-size:20px;margin:0 0 6px">Les 15 épisodes</h2><p style="margin:0 0 16px;color:#b8c7df">Ajoutez les épisodes un par un. Chaque épisode peut avoir sa couverture, son résumé et son scénario.</p><div id="episodeSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"></div></section>';
+ renderEpisodeManager(story);
+}
+async function renderEpisodeManager(story){
+ const slots=$("episodeSlots");
+ if(!slots)return;
+ slots.innerHTML='<p>Chargement des épisodes…</p>';
+ try{
+  const {data,error}=await db.from("episodes").select("id,story_id,episode_number,title,synopsis,content,cover_url,duration_seconds").eq("story_id",story.id).order("episode_number");
+  if(error)throw error;
+  const episodes=data||[];
+  slots.innerHTML=Array.from({length:15},(_,i)=>{
+   const n=i+1,ep=episodes.find(x=>x.episode_number===n);
+   const cover=ep?.cover_url?'<img src="'+escapeHtml(ep.cover_url)+'" alt="" style="width:54px;height:72px;object-fit:cover;border-radius:7px">':'<div style="width:54px;height:72px;border-radius:7px;background:#193765;display:grid;place-items:center;color:#9db5da;font-size:22px">＋</div>';
+   return '<article style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;display:flex;gap:11px;align-items:center;min-width:0"><div>'+cover+'</div><div style="min-width:0;flex:1"><strong style="display:block;color:#fff">Épisode '+n+'</strong><span style="display:block;color:#b8c7df;font-size:13px;overflow-wrap:anywhere">'+(ep?escapeHtml(ep.title):'Pas encore ajouté')+'</span><button type="button" class="quiet" data-edit-episode="'+n+'" style="margin-top:8px">'+(ep?'Modifier':'＋ Ajouter')+'</button></div></article>';
+  }).join("");
+  slots.querySelectorAll("[data-edit-episode]").forEach(btn=>btn.addEventListener("click",()=>{
+   const n=Number(btn.dataset.editEpisode),ep=episodes.find(x=>x.episode_number===n);
+   openEpisodeEditor(story,n,ep);
+  }));
+ }catch(error){slots.innerHTML='<p style="color:#ffb5b5">Impossible de charger les épisodes : '+escapeHtml(error.message||String(error))+'</p>';}
+}
+function openEpisodeEditor(story,number,episode){
+ const old=$("episodeEditor");if(old)old.remove();
+ const panel=document.createElement("section");
+ panel.id="episodeEditor";
+ panel.style.cssText="margin-top:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px";
+ panel.innerHTML='<h3 style="margin:0 0 14px;color:#fff">Épisode '+number+'</h3><form id="episodeEditForm" style="display:grid;gap:12px"><label style="display:grid;gap:6px;color:#dbe7fa">Titre de l’épisode<input id="episodeTitle" required maxlength="160" value="'+escapeHtml(episode?.title||'')+'" style="padding:12px;border-radius:8px;border:1px solid #7890b8;background:#fff;color:#17233c"></label><label style="display:grid;gap:6px;color:#dbe7fa">Petit résumé<textarea id="episodeSynopsis" required rows="2" style="padding:12px;border-radius:8px;border:1px solid #7890b8;background:#fff;color:#17233c">'+escapeHtml(episode?.synopsis||'')+'</textarea></label><label style="display:grid;gap:6px;color:#dbe7fa">Scénario complet<textarea id="episodeContent" required rows="8" placeholder="Écrivez ici le scénario de cet épisode…" style="padding:12px;border-radius:8px;border:1px solid #7890b8;background:#fff;color:#17233c">'+escapeHtml(episode?.content||'')+'</textarea></label><label style="display:grid;gap:6px;color:#dbe7fa">Couverture de l’épisode (facultatif)<input id="episodeCover" type="file" accept="image/*" style="padding:8px;background:#fff;color:#17233c;border-radius:8px"></label><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="primary" type="submit">Enregistrer l’épisode</button><button class="quiet" type="button" id="cancelEpisodeEdit">Annuler</button></div><p id="episodeEditMessage" role="status" aria-live="polite"></p></form>';
+ $("episodeManager").appendChild(panel);
+ $("cancelEpisodeEdit").addEventListener("click",()=>panel.remove());
+ $("episodeEditForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),out=$("episodeEditMessage"),file=$("episodeCover").files?.[0];
+  const titleValue=$("episodeTitle").value.trim(),synopsisValue=$("episodeSynopsis").value.trim(),contentValue=$("episodeContent").value.trim();
+  if(!titleValue||!synopsisValue||!contentValue)return message(out,"Remplissez le titre, le résumé et le scénario.",true);
+  if(file&&!file.type.startsWith("image/"))return message(out,"Choisissez un fichier image.",true);
+  button.disabled=true;button.textContent="Enregistrement…";
+  let path=null;
+  try{
+   let coverUrl=episode?.cover_url||null;
+   if(file){
+    path="episodes/"+story.id+"/episode-"+number+"-"+Date.now()+"-"+slugify(file.name);
+    const {error:uploadError}=await db.storage.from("dramas-media").upload(path,file,{upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    coverUrl=db.storage.from("dramas-media").getPublicUrl(path).data.publicUrl;
+   }
+   const payload={story_id:story.id,episode_number:number,title:titleValue,synopsis:synopsisValue,content:contentValue,cover_url:coverUrl,duration_seconds:120};
+   let saved;
+   if(episode){
+    const {data,error}=await db.from("episodes").update(payload).eq("id",episode.id).select("id").single();
+    if(error)throw error;saved=data;
+   }else{
+    const {data,error}=await db.from("episodes").insert(payload).select("id").single();
+    if(error)throw error;saved=data;
+   }
+   if(file){
+    const {data:oldMedia,error:lookupError}=await db.from("media_assets").select("id,file_path").eq("episode_id",saved.id).limit(1).maybeSingle();
+    if(lookupError)throw lookupError;
+    const mediaPayload={story_id:story.id,episode_id:saved.id,title:story.title+" — Épisode "+number,file_path:path,media_type:"image"};
+    const mediaResult=oldMedia?await db.from("media_assets").update(mediaPayload).eq("id",oldMedia.id):await db.from("media_assets").insert(mediaPayload);
+    if(mediaResult.error)throw mediaResult.error;
+    if(oldMedia?.file_path&&oldMedia.file_path!==path)await db.storage.from("dramas-media").remove([oldMedia.file_path]);
+   }
+   message(out,"Épisode "+number+" enregistré.");
+   await renderEpisodeManager(story);
+   panel.remove();
+   await loadData();
+  }catch(error){
+   if(path)await db.storage.from("dramas-media").remove([path]);
+   message(out,"Erreur : "+(error.message||String(error)),true);
+   button.disabled=false;button.textContent="Enregistrer l’épisode";
+  }
+ });
+}
+
+ const target=$("view-stories");
+ const cover=story.cover_url?'<img class="drama-summary-cover" src="'+escapeHtml(story.cover_url)+'" alt="Couverture de '+escapeHtml(story.title)+'">':'';
  target.innerHTML='<div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div>';
 }
 function renderStoriesWorkspace(){
