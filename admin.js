@@ -49,6 +49,11 @@ async function loadSubscriptionPlans(){
 }
 const nav=document.getElementById("nav"), title=document.getElementById("pageTitle"), sidebar=document.getElementById("sidebar");
 const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Images & médias",subscriptions:"Abonnement",users:"Utilisateurs",settings:"Paramètres"};
+function renderDramaSummary(story){
+ const target=$("view-stories");
+ const cover=story.cover_url?'<img class="drama-summary-cover" src="'+escapeHtml(story.cover_url)+'" alt="Couverture de '+escapeHtml(story.title)+'">':'';
+ target.innerHTML='<div class="drama-summary"><div class="drama-summary-media">'+cover+'</div><div class="drama-summary-copy"><h2>'+escapeHtml(story.title)+'</h2><p>'+escapeHtml(story.synopsis||"Aucun résumé ajouté pour le moment.")+'</p></div></div>';
+}
 function renderStoriesWorkspace(){
  const target=$("view-stories");
  if(!target)return;
@@ -60,11 +65,8 @@ function renderStoriesWorkspace(){
    const {data,error}=await db.from("stories").select("id,title,slug,synopsis,cover_url").eq("slug",slug).maybeSingle();
    if(error)throw error;
    existingStory=data;
-   if(data){
-    $("newDramaTitle").value=data.title||"La Reine des Cendres";
-    $("newDramaSynopsis").value=data.synopsis||"";
-    $("currentDramaCover").innerHTML=data.cover_url?'<p class="form-hint">Couverture actuellement enregistrée :</p><img src="'+escapeHtml(data.cover_url)+'" alt="Couverture actuelle de '+escapeHtml(data.title)+'" style="display:block;max-width:180px;width:100%;height:auto;border-radius:10px;margin:8px 0 16px">':'<p class="form-hint">Aucune couverture enregistrée pour ce drama.</p>';
-   }else $("currentDramaCover").innerHTML='<p class="form-hint">Aucun drama enregistré sous ce titre. Choisissez une couverture pour le créer.</p>';
+   if(data){renderDramaSummary(data);return;}
+   $("currentDramaCover").innerHTML='<p class="form-hint">Aucune couverture enregistrée pour ce drama. Choisissez une couverture pour le créer.</p>';
   }catch(error){message($("newDramaMessage"),"Impossible de charger le drama : "+(error.message||String(error)),true);}
  })();
  form.addEventListener("submit",async e=>{
@@ -105,14 +107,13 @@ function renderStoriesWorkspace(){
     if(result.error)throw result.error;
     if(oldMedia?.file_path&&oldMedia.file_path!==path)await db.storage.from("dramas-media").remove([oldMedia.file_path]);
    }
-   message(out,existingStory?"Modifications enregistrées. La couverture actuelle a été conservée si aucune nouvelle image n’a été choisie.":"Drama créé avec succès.");
    existingStory={...existingStory,...payload,id:storyId};
-   $("currentDramaCover").innerHTML=coverUrl?'<p class="form-hint">Couverture actuellement enregistrée :</p><img src="'+escapeHtml(coverUrl)+'" alt="Couverture actuelle" style="display:block;max-width:180px;width:100%;height:auto;border-radius:10px;margin:8px 0 16px">':"";
-   $("newDramaCover").value="";
+   renderDramaSummary(existingStory);
   }catch(error){
    if(path)await db.storage.from("dramas-media").remove([path]);
    message(out,"Échec de l’enregistrement : "+(error.message||String(error)),true);
-  }finally{button.disabled=false;button.textContent="Enregistrer les modifications";}
+   button.disabled=false;button.textContent="Enregistrer les modifications";
+  }
  });
 }
 function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;const status=document.getElementById("statusNotice"),footer=document.querySelector("footer");if(status)status.hidden=name==="stories";if(footer)footer.hidden=name==="stories";if(name==="stories")renderStoriesWorkspace();sidebar.classList.remove("open");window.scrollTo(0,0)}
