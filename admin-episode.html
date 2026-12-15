@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c55"><title>Épisode — DramasAfrica</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#17233c;font-family:"DM Sans",sans-serif}.top{background:#102c55;color:white;padding:20px max(18px,calc((100% - 900px)/2));}.top a{color:#c8d8f5;text-decoration:none;font-size:14px}.top h1{font-size:23px;margin:16px 0 4px}.top p{margin:0;color:#c8d8f5;font-size:14px}.wrap{max-width:900px;margin:24px auto;padding:0 16px 50px}.card{background:white;border:1px solid #e0e7f1;border-radius:16px;padding:22px;box-shadow:0 8px 28px #17345f0b}.story{display:flex;gap:15px;align-items:center;margin-bottom:20px}.story img{width:68px;height:90px;object-fit:cover;border-radius:9px}.story h2{font-size:18px;margin:0 0 5px}.story p{margin:0;color:#65738a;font-size:13px}form{display:grid;gap:17px}label{display:grid;gap:7px;font-size:14px;font-weight:700}input,textarea{width:100%;font:inherit;padding:13px;border:1px solid #cbd5e1;border-radius:9px;color:#17233c;background:#fff}textarea{resize:vertical;line-height:1.6}button{font:inherit;border:0;border-radius:9px;padding:12px 17px;font-weight:700;cursor:pointer}.primary{background:#1d4ed8;color:white}.secondary{background:#edf2fa;color:#17345f}.actions{display:flex;gap:10px;flex-wrap:wrap}.status{font-size:14px;margin:0;min-height:20px}.hint{font-size:12px;color:#64748b;font-weight:400}@media(max-width:560px){.card{padding:16px}.top h1{font-size:20px}}
 
-.reader{background:#fff;border:1px solid #e0e7f1;border-radius:16px;padding:clamp(22px,5vw,48px);box-shadow:0 8px 28px #17345f0b}
+.reader{width:100%;background:#fff;border:0;border-radius:0;padding:clamp(22px,3vw,36px);box-shadow:none}
 .reader .eyebrow{color:#64748b;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800;text-align:center}
 .reader h2{font-size:clamp(25px,5vw,36px);line-height:1.2;text-align:center;margin:12px 0 24px;color:#102c55}
 .reader h3{font-size:17px;margin:0 0 10px;color:#102c55}
@@ -10,7 +10,7 @@
 .reader .script{font-family:Georgia,serif;font-size:17px;line-height:1.95;color:#273449;white-space:pre-wrap;overflow-wrap:anywhere}
 .reader-actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
 #episodeForm[hidden],#reader[hidden],#editActions[hidden]{display:none!important}
-@media(max-width:560px){.reader{padding:22px 18px}.reader .script{font-size:16px;line-height:1.85}}
+
 </style></head><body>
 <header class="top"><a id="backTop" href="admin.html">← Retour aux épisodes</a><h1 id="heading">Modifier l’épisode</h1><p>ESPACE ADMINISTRATEUR · DRAMASAFRICA</p></header>
 <main class="wrap"><section class="card"><div class="story" id="storyInfo"><div><h2>Chargement…</h2></div></div>
@@ -41,7 +41,7 @@ try{
  $("episodeSynopsis").value=episode?.synopsis||"";
  $("episodeContent").value=episode?.content||"";
  if(episode){
-  const normalized=String(episode.content||"").split(String.fromCharCode(92)+"n").join(String.fromCharCode(10)).replace(/\r\n/g,"\n");
+  const normalized=String(episode.content||"").split(String.fromCharCode(92)+"n").join(String.fromCharCode(10)).replace(/\r\n/g,"\n").replace(/^\s*SCÈNE\s+\d+\s*[—–-]\s*/gim,"");
   $("readerDrama").textContent=story.title+" · ÉPISODE "+episode.episode_number;
   $("readerTitle").textContent=episode.title||"Sans titre";
   $("readerSynopsis").textContent=episode.synopsis||"";
