@@ -24,7 +24,8 @@ const $=id=>document.getElementById(id);let story=null,episode=null;
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function back(){location.href="admin.html?story="+encodeURIComponent(story?.id||storyId||"");}
 $("backTop").href="admin.html?story="+encodeURIComponent(storyId||"");
-$("cancelButton").addEventListener("click",()=>{if(episode){$("episodeForm").hidden=true;$("reader").hidden=false;$("editActions").hidden=false;}else back();});\n$("editButton").addEventListener("click",()=>{$("reader").hidden=true;$("editActions").hidden=true;$("episodeForm").hidden=false;});
+$("cancelButton").addEventListener("click",()=>{if(episode){$("episodeForm").hidden=true;$("reader").hidden=false;$("editActions").hidden=false;}else back();});
+$("editButton").addEventListener("click",()=>{$("reader").hidden=true;$("editActions").hidden=true;$("episodeForm").hidden=false;});
 try{
  const {data:{session},error:authError}=await db.auth.getSession();if(authError)throw authError;
  if(!session||session.user?.app_metadata?.role!=="admin"){location.href="admin.html";throw new Error("Connexion administrateur requise.");}
