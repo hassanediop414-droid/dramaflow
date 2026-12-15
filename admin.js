@@ -49,7 +49,35 @@ async function loadSubscriptionPlans(){
 }
 const nav=document.getElementById("nav"), title=document.getElementById("pageTitle"), sidebar=document.getElementById("sidebar");
 const names={dashboard:"Vue d'ensemble",stories:"Scénarios",categories:"Catégories",media:"Images & médias",subscriptions:"Abonnement",users:"Utilisateurs",settings:"Paramètres"};
-function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;const status=document.getElementById("statusNotice"),footer=document.querySelector("footer");if(status)status.hidden=name==="stories";if(footer)footer.hidden=name==="stories";sidebar.classList.remove("open");window.scrollTo(0,0)}
+function renderStoriesWorkspace(){
+ const target=$("view-stories");
+ if(!target)return;
+ target.innerHTML='<div class="view-head"><div><h2>Premier drama</h2><p>Ajoutez la couverture principale et le titre de votre drama.</p></div></div><section class="panel form-panel"><form id="newDramaForm"><label>Nom du drama<input id="newDramaTitle" required value="La Reine des Cendres"></label><label>Résumé (facultatif)<textarea id="newDramaSynopsis" rows="3" placeholder="Résumé officiel du drama"></textarea></label><label>Couverture principale<input id="newDramaCover" type="file" accept="image/*" required></label><p class="form-hint">La couverture sera affichée sur la première interface publique. Les épisodes seront ajoutés ensuite.</p><button class="primary" type="submit">Enregistrer le drama</button><p id="newDramaMessage" role="status" aria-live="polite"></p></form></section>';
+ const form=$("newDramaForm");
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button=form.querySelector('button[type="submit"]'),out=$("newDramaMessage");
+  const titleValue=$("newDramaTitle").value.trim(),file=$("newDramaCover").files?.[0];
+  if(!titleValue||!file)return message(out,"Ajoutez le titre et la couverture.",true);
+  if(!file.type.startsWith("image/"))return message(out,"Choisissez un fichier image.",true);
+  button.disabled=true;button.textContent="Enregistrement…";message(out,"Import de la couverture…");
+  const path="covers/"+Date.now()+"-"+slugify(file.name);
+  try{
+   const {error:uploadError}=await db.storage.from("dramas-media").upload(path,file,{upsert:false,contentType:file.type});
+   if(uploadError)throw uploadError;
+   const coverUrl=db.storage.from("dramas-media").getPublicUrl(path).data.publicUrl;
+   const slug=slugify(titleValue);
+   const {data:story,error:storyError}=await db.from("stories").insert({title:titleValue,slug,synopsis:$("newDramaSynopsis").value.trim(),cover_url:coverUrl,status:"published"}).select("id").single();
+   if(storyError){await db.storage.from("dramas-media").remove([path]);throw storyError;}
+   const {error:mediaError}=await db.from("media_assets").insert({story_id:story.id,title:titleValue+" — couverture principale",file_path:path,media_type:"image"});
+   if(mediaError)console.warn("Couverture enregistrée, mais entrée média non créée:",mediaError.message);
+   message(out,"La Reine des Cendres est enregistrée. Sa couverture apparaîtra dans le catalogue public.");
+   form.reset();$("newDramaTitle").value=titleValue;
+  }catch(error){message(out,"Échec de l'enregistrement : "+(error.message||String(error)),true);}
+  finally{button.disabled=false;button.textContent="Enregistrer le drama";}
+ });
+}
+function show(name){document.querySelectorAll(".view").forEach(v=>{v.hidden=v.id!=="view-"+name;v.classList.toggle("active",v.id==="view-"+name)});document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));title.textContent=names[name]||names.dashboard;const status=document.getElementById("statusNotice"),footer=document.querySelector("footer");if(status)status.hidden=name==="stories";if(footer)footer.hidden=name==="stories";if(name==="stories")renderStoriesWorkspace();sidebar.classList.remove("open");window.scrollTo(0,0)}
 nav.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)show(b.dataset.view)});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
 document.getElementById("menu").addEventListener("click",()=>sidebar.classList.toggle("open"));
