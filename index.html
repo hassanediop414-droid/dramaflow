@@ -1,14 +1,50 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0;url=admin.html">
-  <title>Administration — DramasAfrica</title>
-  <script>window.location.replace("admin.html");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07172d">
+<meta name="description" content="DramasAfrica — découvrez les meilleures mini-séries africaines.">
+<title>DramasAfrica — Mini-séries africaines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--ink:#f7f9ff;--muted:#aab7ca;--navy:#07172d;--blue:#123c70;--accent:#75a9ef;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;background:#07172d;color:var(--ink);font-family:'DM Sans',sans-serif;padding-bottom:82px}
+.topbar{height:66px;padding:0 5%;background:rgba(5,17,34,.96);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;letter-spacing:1.5px}.brand-mark{display:grid;place-items:center;width:34px;height:34px;background:#2e65a5;border-radius:10px;color:white;font:800 21px 'Playfair Display'}
+.desktop-nav{display:flex;gap:25px;font-size:12px;color:#c0cce0}.desktop-nav a.active{color:#fff}.top-actions{display:flex;gap:14px;align-items:center}.login-link{font-size:12px;color:#c0cce0}.btn{background:#3b7bc4;color:white;border:0;border-radius:9px;padding:10px 15px;font-weight:700;font-size:12px}.menu-toggle{display:none;background:none;border:0;color:white;font-size:25px}
+.hero{position:relative;min-height:430px;padding:58px 7% 48px;display:flex;align-items:center;overflow:hidden;background:linear-gradient(90deg,rgba(3,14,30,.98) 0%,rgba(3,14,30,.84) 48%,rgba(3,14,30,.2) 100%),radial-gradient(ellipse at 78% 35%,#426b9a,#132d4c 45%,#07172d 80%)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07172d 0%,transparent 42%);pointer-events:none}
+.hero-copy{position:relative;z-index:2;max-width:520px}.eyebrow{color:#9ec6fa;font-size:10px;letter-spacing:2.5px;font-weight:800}.hero h1{font:800 clamp(35px,6vw,62px)/1.02 'Playfair Display',serif;margin:16px 0 12px;max-width:540px}.hero p{color:#d1dced;font-size:14px;max-width:430px;line-height:1.65}.hero-buttons{display:flex;gap:12px;margin-top:24px;align-items:center}.hero-buttons .btn{padding:13px 19px}.text-link{font-size:12px;color:#e2ebf8}.hero-art{position:absolute;right:9%;top:8%;width:32%;height:88%;border-radius:18px;background:linear-gradient(145deg,#b5a18a,#435b75 42%,#101e32);box-shadow:0 25px 60px #0009;transform:rotate(3deg);border:1px solid #ffffff35;overflow:hidden}.hero-art:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07172d 2%,transparent 68%),radial-gradient(ellipse at 55% 30%,#edc99c88,transparent 38%)}.hero-art:after{content:"LA REINE\A DES CENDRES";white-space:pre;position:absolute;bottom:22px;left:18px;font:800 clamp(20px,3vw,36px)/.98 'Playfair Display';color:#fff;text-shadow:0 2px 15px #000}
+.content{padding:28px 5% 40px}.section{padding:20px 0 28px}.section-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:17px}.section-heading h2{font:700 23px 'Playfair Display';margin:0}.section-heading p{margin:5px 0 0;color:var(--muted);font-size:11px}.see-all{font-size:11px;color:#a9ccf5}.chips{display:flex;gap:9px;overflow:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{white-space:nowrap;border:1px solid #ffffff20;border-radius:30px;padding:8px 14px;color:#d6e2f3;font-size:11px;background:#102744}.chip.active{background:#2e65a5;border-color:#2e65a5;color:white}
+.catalog-tools{display:flex;gap:12px;align-items:center;margin:0 0 18px}.search-box{height:42px;display:flex;align-items:center;gap:9px;padding:0 13px;border-radius:10px;background:#102744;border:1px solid #ffffff1c;max-width:340px;flex:1}.search-box input{width:100%;border:0;outline:0;background:none;color:white;font-size:12px}.filter-list{display:flex;gap:7px;flex-wrap:wrap}.filter{background:#102744;color:#bdcce0;border:1px solid #ffffff1c;border-radius:20px;padding:8px 11px;font-size:10px}
+.drama-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.drama-card{background:#0d213b;border:1px solid #ffffff12;border-radius:13px;overflow:hidden;min-width:0}.dynamic-cover{height:235px;background:linear-gradient(145deg,#456c99,#152c4b);position:relative;background-size:cover;background-position:center;display:flex;align-items:end;padding:12px}.dynamic-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#061326e8,transparent 70%)}.dynamic-cover span{position:relative;z-index:1;font-size:9px;letter-spacing:1.5px}.drama-info{padding:12px}.drama-info>div{display:flex;justify-content:space-between;gap:5px}.tag{font-size:8px;color:#93bff0;letter-spacing:1px}.duration{font-size:9px;color:#aab7ca}.drama-info h3{font-size:14px;margin:9px 0 4px;color:#fff}.drama-info p{font-size:10px;line-height:1.5;color:#aab7ca;min-height:43px}.outline-btn{display:block;width:100%;border:1px solid #ffffff20;border-radius:7px;padding:9px;color:#e6effb;font-size:10px;background:transparent}.outline-btn span{float:right;color:#9ec6fa}.empty-state,.loading-state{color:#aab7ca;font-size:12px;padding:18px 0}
+.bottom-nav{display:none}.creator-band{margin:24px 0 35px;padding:25px;border-radius:15px;background:linear-gradient(110deg,#153b68,#10233c);border:1px solid #ffffff17}.creator-band h2{font:700 22px 'Playfair Display';margin:8px 0}.creator-band p{font-size:12px;color:#c4d2e4}.pricing-section{display:none!important}footer{border-top:1px solid #ffffff15;padding:22px 5%;color:#9eacc1;font-size:10px}
+@media(max-width:850px){.drama-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-art{right:5%;width:34%}}
+@media(max-width:620px){body{padding-bottom:76px}.topbar{height:60px;padding:0 16px}.desktop-nav,.top-actions{display:none}.menu-toggle{display:block}.topbar.menu-open{height:auto;flex-wrap:wrap;padding:13px 16px}.topbar.menu-open .desktop-nav,.topbar.menu-open .top-actions{display:flex;width:100%;flex-wrap:wrap;padding:12px 0}.topbar.menu-open .desktop-nav{order:3;gap:18px}.topbar.menu-open .top-actions{order:4}.hero{min-height:390px;padding:42px 20px 35px;align-items:end;background:linear-gradient(0deg,#07172d 0%,rgba(3,14,30,.75) 60%,rgba(3,14,30,.25)),radial-gradient(ellipse at 75% 20%,#6684a8,#142e4e 55%,#07172d)}.hero-art{width:48%;height:76%;right:8%;top:5%;opacity:.85}.hero-copy{max-width:85%}.hero h1{font-size:39px}.hero p{font-size:12px}.hero-buttons{margin-top:18px}.content{padding:18px 15px 30px}.section-heading h2{font-size:20px}.drama-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dynamic-cover{height:190px}.drama-info{padding:10px}.drama-info h3{font-size:13px}.drama-info p{font-size:9px;min-height:45px}.catalog-tools{display:block}.search-box{max-width:none;margin-bottom:11px}.filter-list{flex-wrap:nowrap;overflow:auto}.filter{white-space:nowrap}.creator-band{padding:20px;margin:18px 0 25px}.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:68px;display:flex;justify-content:space-around;align-items:center;background:rgba(5,17,34,.98);border-top:1px solid #ffffff1b;z-index:30;padding-bottom:env(safe-area-inset-bottom)}.bottom-nav a{font-size:9px;color:#aab7ca;display:flex;flex-direction:column;align-items:center;gap:4px}.bottom-nav a.active{color:#fff}.bottom-nav b{font-size:18px;font-weight:500}}
+</style>
 </head>
 <body>
-  <p>Ouverture de l'administration DramasAfrica…</p>
-  <p><a href="admin.html">Accéder à l'administration</a></p>
-</body>
-</html>
+<header class="topbar">
+<a class="brand" href="index.html"><span class="brand-mark">D</span><span>DRAMAS<span style="color:#8db9ed">AFRICA</span></span></a>
+<nav class="desktop-nav"><a class="active" href="#accueil">Accueil</a><a href="#catalogue">Explorer</a><a href="#tendances">Tendances</a><a href="#categories">Catégories</a></nav>
+<div class="top-actions"><a class="login-link" href="admin.html">Espace créateur</a><a class="btn" href="#catalogue">Découvrir</a></div>
+<button class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
+</header>
+<section class="hero" id="accueil">
+<div class="hero-copy"><div class="eyebrow">✦ LE MEILLEUR DES MINI-SÉRIES AFRICAINES</div><h1>Des histoires qui vous <span style="color:#9ec6fa">captivent.</span></h1><p>Découvrez des séries africaines originales, des personnages inoubliables et des histoires à suivre épisode après épisode.</p><div class="hero-buttons"><a class="btn" href="#catalogue">▶ Explorer les séries</a><a class="text-link" href="#categories">Voir les catégories →</a></div></div>
+<div class="hero-art" aria-label="Affiche de La Reine des Cendres"></div>
+</section>
+<main class="content">
+<section class="section" id="categories"><div class="section-heading"><div><h2>Explorer par univers</h2><p>Choisissez l'ambiance de votre prochaine histoire.</p></div></div><div class="chips"><a class="chip active" href="#catalogue">Tout</a><a class="chip" href="#catalogue">Romance</a><a class="chip" href="#catalogue">Vengeance</a><a class="chip" href="#catalogue">Suspense</a><a class="chip" href="#catalogue">Fantastique</a><a class="chip" href="#catalogue">Drame familial</a></div></section>
+<section class="section" id="tendances"><div class="section-heading"><div><h2>À découvrir</h2><p>Les histoires à ne pas manquer sur DramasAfrica.</p></div><a class="see-all" href="#catalogue">Tout voir →</a></div></section>
+<section class="section" id="catalogue"><div class="section-heading"><div><h2>Nos séries</h2><p>Explorez le catalogue DramasAfrica.</p></div></div><div class="catalog-tools"><label class="search-box">⌕ <input id="searchInput" type="search" placeholder="Rechercher une série..."></label><div class="filter-list"><button class="filter active" type="button">Tout</button><button class="filter" type="button">Populaires</button><button class="filter" type="button">Nouveautés</button></div></div><div class="drama-grid" id="dramaGrid"><p class="loading-state">Chargement des séries…</p></div><p class="empty-state" id="emptyState" hidden></p></section>
+<section class="creator-band"><div class="eyebrow">VOUS ÊTES CRÉATEUR ?</div><h2>Votre histoire mérite d'être découverte.</h2><p>Rejoignez DramasAfrica et préparez vos prochaines séries pour notre communauté.</p><a class="btn" href="admin.html">Accéder à l'espace créateur →</a></section>
+<section class="pricing-section" id="subscriptionPlans"></section>
+</main>
+<footer><strong>DRAMASAFRICA</strong><span>Les histoires africaines prennent vie.</span><span id="year"></span><a href="admin.html" style="margin-left:auto">Administration</a></footer>
+<nav class="bottom-nav"><a class="active" href="#accueil"><b>⌂</b>Accueil</a><a href="#catalogue"><b>⌕</b>Explorer</a><a href="#tendances"><b>▣</b>Tendances</a><a href="admin.html"><b>♙</b>Créateur</a></nav>
+<script type="module" src="script.js"></script>
+</body></html>
