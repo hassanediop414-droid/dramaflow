@@ -24,7 +24,7 @@ function renderStories() {
     return '<a class="drama-card dynamic-drama" href="fiche.html?id=' + encodeURIComponent(story.id) + '">' +
       '<div class="dynamic-cover" style="' + (story.cover_url ? 'background-image:url(&quot;' + safe(story.cover_url) + '&quot;)' : '') + '">' +
         '<span>DRAMASAFRICA</span></div>' +
-      '<div class="drama-info"><div><span class="tag">DRAMA</span><span class="duration">' + episodeCount + ' épisodes · 2 min</span></div>' +
+      '<div class="drama-info"><div><span class="tag">MINI-SÉRIE</span><span class="duration">' + episodeCount + ' épisodes · 2 min</span></div>' +
       '<h3>' + safe(story.title) + '</h3><p>' + safe(story.synopsis || "Découvrez les épisodes de ce drama.") + '</p>' +
       '<span class="outline-btn">Voir les épisodes <span>→</span></span></div></a>';
   }).join("");
