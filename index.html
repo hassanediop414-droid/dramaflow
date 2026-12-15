@@ -4,40 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07172d">
+<meta name="description" content="DramasAfrica — mini-séries africaines.">
 <title>DramasAfrica</title>
 <style>
-:root{--navy:#07172d;--line:rgba(255,255,255,.1);--muted:#c0cce0}
+:root{color-scheme:dark;--bg:#07172d;--surface:#0d203a;--surface2:#132b4a;--line:rgba(255,255,255,.09);--text:#f5f7fc;--muted:#9eacc2;--blue:#79aef0}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--navy);color:#f7f9ff;font-family:Arial,sans-serif}
-body{min-height:100vh}
-.topbar{height:66px;padding:0 5%;background:rgba(5,17,34,.98);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
-.brand{display:flex;align-items:center;gap:10px;color:#f7f9ff;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:1.5px}
-.brand-mark{display:grid;place-items:center;width:34px;height:34px;background:#2e65a5;border-radius:10px;color:white;font-size:21px;font-weight:800}
-.brand-accent{color:#8db9ed}
-.desktop-nav{display:flex;gap:25px;font-size:12px}
-.desktop-nav a,.bottom-nav a{color:var(--muted);text-decoration:none}
-.desktop-nav a.active{color:white}
-.menu-toggle{display:none;background:none;border:0;color:white;font-size:25px}
-main{min-height:calc(100vh - 66px);background:radial-gradient(ellipse at 50% 0%,#102b4c 0%,#07172d 58%)}
-@media(max-width:620px){
-.topbar{height:60px;padding:0 16px}
-.desktop-nav{gap:14px;font-size:11px}
-main{min-height:calc(100vh - 60px)}
-}
-@media(max-width:420px){.desktop-nav{gap:10px;font-size:10px}.brand{font-size:13px;letter-spacing:1px}.brand-mark{width:31px;height:31px}}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;min-height:100dvh;padding-bottom:76px}
+.topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#081a31;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-size:16px;font-weight:800;letter-spacing:1.3px}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#24518a;color:#fff;font-family:Georgia,serif;font-size:22px}
+.brand-accent{color:var(--blue)}
+.search{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:#dce8f8;background:var(--surface);text-decoration:none}
+.search svg{width:18px;height:18px}
+main{min-height:calc(100dvh - 140px);background:radial-gradient(ellipse at 50% 0%,rgba(34,75,124,.18),transparent 55%)}
+.bottom-nav{position:fixed;z-index:10;left:0;right:0;bottom:0;height:72px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);background:rgba(7,23,45,.97);border-top:1px solid var(--line);backdrop-filter:blur(14px)}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8798b1;text-decoration:none;font-size:10px;font-weight:600;min-width:0}
+.nav-item svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:var(--blue)}
+.nav-item:focus-visible,.search:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(min-width:760px){.topbar{height:72px;padding:0 max(28px,calc((100vw - 1100px)/2))}.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}.brand{font-size:18px}main{min-height:calc(100dvh - 148px)}}
 </style>
 </head>
 <body>
 <header class="topbar">
-<a class="brand" href="index.html"><span class="brand-mark">D</span><span>DRAMAS<span class="brand-accent">AFRICA</span></span></a>
-<nav class="desktop-nav" aria-label="Navigation principale">
-<a class="active" href="index.html">Accueil</a>
-<a href="index.html">Explorer</a>
-<a href="index.html">Tendances</a>
-<a href="index.html">Catégories</a>
-</nav>
-<button class="menu-toggle" type="button" aria-label="Menu">☰</button>
+<a class="brand" href="#accueil" aria-label="DramasAfrica, accueil"><span class="brand-mark">D</span><span>DRAMAS<span class="brand-accent">AFRICA</span></span></a>
+<a class="search" href="#recherche" aria-label="Rechercher">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+</a>
 </header>
-<main aria-label="Accueil DramasAfrica"></main>
+<main id="accueil" aria-label="Contenu DramasAfrica"></main>
+<nav class="bottom-nav" aria-label="Navigation principale">
+<a class="nav-item active" href="#accueil" aria-current="page">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9M9 20v-6h6v6"></path></svg><span>Accueil</span>
+</a>
+<a class="nav-item" href="#pour-vous">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"></path><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"></path></svg><span>Pour vous</span>
+</a>
+<a class="nav-item" href="#adhesion">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"></path></svg><span>Adhésion</span>
+</a>
+<a class="nav-item" href="#favorites">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg><span>Mes favorites</span>
+</a>
+<a class="nav-item" href="#profil">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg><span>Profil</span>
+</a>
+</nav>
+<script>
+document.querySelectorAll(".nav-item").forEach(function(item){
+  item.addEventListener("click",function(){
+    document.querySelectorAll(".nav-item").forEach(function(link){
+      link.classList.remove("active");
+      link.removeAttribute("aria-current");
+    });
+    item.classList.add("active");
+    item.setAttribute("aria-current","page");
+  });
+});
+</script>
 </body>
 </html>
