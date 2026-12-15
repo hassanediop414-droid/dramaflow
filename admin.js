@@ -63,15 +63,30 @@ function renderStoriesWorkspace(){
   button.disabled=true;button.textContent="Enregistrement…";message(out,"Import de la couverture…");
   const path="covers/"+Date.now()+"-"+slugify(file.name);
   try{
+   const slug=slugify(titleValue);
+   const {data:existing,error:lookupError}=await db.from("stories").select("id,cover_url").eq("slug",slug).maybeSingle();
+   if(lookupError)throw lookupError;
    const {error:uploadError}=await db.storage.from("dramas-media").upload(path,file,{upsert:false,contentType:file.type});
    if(uploadError)throw uploadError;
    const coverUrl=db.storage.from("dramas-media").getPublicUrl(path).data.publicUrl;
-   const slug=slugify(titleValue);
-   const {data:story,error:storyError}=await db.from("stories").insert({title:titleValue,slug,synopsis:$("newDramaSynopsis").value.trim(),cover_url:coverUrl,status:"published"}).select("id").single();
-   if(storyError){await db.storage.from("dramas-media").remove([path]);throw storyError;}
-   const {error:mediaError}=await db.from("media_assets").insert({story_id:story.id,title:titleValue+" — couverture principale",file_path:path,media_type:"image"});
-   if(mediaError)console.warn("Couverture enregistrée, mais entrée média non créée:",mediaError.message);
-   message(out,"La Reine des Cendres est enregistrée. Sa couverture apparaîtra dans le catalogue public.");
+   const storyPayload={title:titleValue,slug,synopsis:$("newDramaSynopsis").value.trim(),cover_url:coverUrl,status:"published"};
+   let storyId;
+   if(existing){
+    const {error:storyError}=await db.from("stories").update(storyPayload).eq("id",existing.id);
+    if(storyError){await db.storage.from("dramas-media").remove([path]);throw storyError;}
+    storyId=existing.id;
+   }else{
+    const {data:story,error:storyError}=await db.from("stories").insert(storyPayload).select("id").single();
+    if(storyError){await db.storage.from("dramas-media").remove([path]);throw storyError;}
+    storyId=story.id;
+   }
+   const {data:oldMedia,error:mediaLookupError}=await db.from("media_assets").select("id,file_path").eq("story_id",storyId).is("episode_id",null).limit(1).maybeSingle();
+   if(mediaLookupError)throw mediaLookupError;
+   const mediaPayload={story_id:storyId,title:titleValue+" — couverture principale",file_path:path,media_type:"image"};
+   const mediaResult=oldMedia?await db.from("media_assets").update(mediaPayload).eq("id",oldMedia.id):await db.from("media_assets").insert(mediaPayload);
+   if(mediaResult.error)throw mediaResult.error;
+   if(oldMedia?.file_path&&oldMedia.file_path!==path)await db.storage.from("dramas-media").remove([oldMedia.file_path]);
+   message(out,existing?"Le drama existant a été mis à jour. La couverture est enregistrée.":"Le drama a été créé. La couverture est enregistrée.");
    form.reset();$("newDramaTitle").value=titleValue;
   }catch(error){message(out,"Échec de l'enregistrement : "+(error.message||String(error)),true);}
   finally{button.disabled=false;button.textContent="Enregistrer le drama";}
