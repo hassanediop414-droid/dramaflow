@@ -12,7 +12,7 @@
 #episodeForm[hidden],#reader[hidden],#editActions[hidden]{display:none!important}
 
 </style></head><body>
-<header class="top"><a id="backTop" href="admin.html">← Retour aux épisodes</a><h1 id="heading">Modifier l’épisode</h1><p>ESPACE ADMINISTRATEUR · DRAMASAFRICA</p></header>
+<header class="top"><a id="backTop" href="index.html">← Retour aux épisodes</a><h1 id="heading">Modifier l’épisode</h1><p>ESPACE DE GESTION · DRAMASAFRICA</p></header>
 <main class="wrap"><section class="card"><div class="story" id="storyInfo"><div><h2>Chargement…</h2></div></div>
 <div class="reader-actions" id="editActions" hidden><button class="primary" id="editButton" type="button">Modifier l’épisode</button></div><article class="reader" id="reader" hidden><div class="eyebrow" id="readerDrama"></div><h2 id="readerTitle"></h2><h3>Résumé</h3><div class="synopsis" id="readerSynopsis"></div><h3>Scénario complet</h3><div class="script" id="readerContent"></div></article><form id="episodeForm" hidden><label>Titre de l’épisode<input id="episodeTitle" maxlength="160" required></label><label>Petit résumé<textarea id="episodeSynopsis" rows="3" required></textarea></label><label>Scénario complet<textarea id="episodeContent" rows="16" required placeholder="Écrivez le scénario complet de cet épisode…"></textarea></label><label>Couverture de l’épisode (facultatif)<input id="episodeCover" type="file" accept="image/*"><span class="hint">Choisissez une image depuis votre téléphone.</span></label><div class="actions"><button class="primary" id="saveButton" type="submit">Enregistrer l’épisode</button><button class="secondary" id="cancelButton" type="button">Annuler</button></div><p class="status" id="status" role="status"></p></form></section></main>
 <script type="module">
@@ -22,19 +22,19 @@ const db=createClient(SUPABASE_URL,KEY,{auth:{storageKey:"dramasafrica-admin-aut
 const params=new URLSearchParams(location.search),episodeId=params.get("id"),number=Number(params.get("number"));let storyId=params.get("story");
 const $=id=>document.getElementById(id);let story=null,episode=null;
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function back(){location.href="admin.html?story="+encodeURIComponent(story?.id||storyId||"");}
-$("backTop").href="admin.html?story="+encodeURIComponent(storyId||"");
+function back(){location.href="index.html?story="+encodeURIComponent(story?.id||storyId||"");}
+$("backTop").href="index.html?story="+encodeURIComponent(storyId||"");
 $("cancelButton").addEventListener("click",()=>{if(episode){$("episodeForm").hidden=true;$("reader").hidden=false;$("editActions").hidden=false;}else back();});
 $("editButton").addEventListener("click",()=>{$("reader").hidden=true;$("editActions").hidden=true;$("episodeForm").hidden=false;});
 try{
  const {data:{session},error:authError}=await db.auth.getSession();if(authError)throw authError;
- if(!session||session.user?.app_metadata?.role!=="admin"){location.href="admin.html";throw new Error("Connexion administrateur requise.");}
+ if(!session||session.user?.app_metadata?.role!=="admin"){location.href="index.html";throw new Error("Connexion administrateur requise.");}
  if(episodeId){
   const {data,error}=await db.from("episodes").select("*").eq("id",episodeId).single();if(error)throw error;episode=data;storyId||=episode.story_id;
  }
  if(!storyId||!Number.isInteger(number)&&!episode)throw new Error("Épisode ou drama introuvable.");
  const {data:storyData,error:storyError}=await db.from("stories").select("id,title,synopsis,cover_url").eq("id",storyId).single();if(storyError)throw storyError;story=storyData;
- $("backTop").href="admin.html?story="+encodeURIComponent(story.id);
+ $("backTop").href="index.html?story="+encodeURIComponent(story.id);
  $("heading").textContent=(episode?"Modifier":"Ajouter")+" l’épisode "+(episode?.episode_number||number);
  $("storyInfo").innerHTML=(story.cover_url?'<img src="'+safe(story.cover_url)+'" alt="">':'')+'<div><h2>'+safe(story.title)+'</h2><p>Épisode '+(episode?.episode_number||number)+'</p></div>';
  $("episodeTitle").value=episode?.title||"";
