@@ -136,6 +136,30 @@ main{min-height:calc(100dvh - 140px);background:radial-gradient(ellipse at 50% 0
 .drama-player-wrap{touch-action:pan-x;overscroll-behavior:contain}
 .drama-main-video{touch-action:pan-x}
 
+
+/* Fil de mini-séries à défilement vertical */
+.drama-feed-page{width:100%;height:calc(100dvh - 74px);min-height:440px;display:flex;flex-direction:column;overflow:hidden}
+.drama-feed-header{height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#081a30;z-index:2}
+.drama-feed-header strong{font-size:14px;letter-spacing:1px}.drama-feed-header strong span{color:#79aef0}
+.drama-feed-header nav{display:flex;gap:18px}
+.feed-tab{border:0;background:none;color:#91a4bd;font:inherit;font-size:13px;font-weight:750;padding:8px 0}
+.feed-tab.active{color:#fff;border-bottom:2px solid #79aef0}
+.drama-feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;background:#000;scrollbar-width:none}
+.drama-feed::-webkit-scrollbar{display:none}
+.drama-feed-item{height:100%;min-height:440px;position:relative;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#050b13;color:#fff}
+.drama-feed-video,.drama-feed-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050b13}
+.drama-feed-poster{background-size:cover;background-position:center}
+.drama-feed-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.82),transparent 48%,rgba(0,0,0,.2))}
+.drama-feed-copy{position:absolute;left:18px;right:76px;bottom:25px;z-index:1}
+.drama-feed-label{font-size:10px;font-weight:850;letter-spacing:1.4px;color:#a9d1ff}
+.drama-feed-copy h2{font-size:23px;line-height:1.18;margin:8px 0;font-weight:850}
+.drama-feed-copy p{font-size:13px;color:#e0e8f3;margin:0 0 16px}
+.drama-feed-full{border:0;border-radius:8px;padding:12px 16px;background:#79aef0;color:#07172d;font-weight:850;font-size:13px}
+.drama-feed-full span{font-size:17px;margin-left:8px}
+.drama-feed-actions{position:absolute;right:15px;bottom:32px;z-index:2;display:grid;gap:15px}
+.drama-feed-actions button{width:43px;height:43px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:20px}
+@media(min-width:760px){.drama-feed-page{width:min(100%,520px);height:calc(100dvh - 90px);margin:0 auto}.drama-feed-item{border-radius:14px}}
+
 </style>
 </head>
 <body>
@@ -198,10 +222,43 @@ function updateNavigation(page){document.querySelectorAll(".nav-item").forEach(f
 
 function posterCard(n,title,genre){return '<article class="poster-card"><div class="poster-art poster-'+n+'"><span class="poster-art-label">DramasAfrica</span></div><p class="poster-title">'+title+'</p><p class="poster-meta">'+genre+'</p></article>';}
 function homeSection(title,cards){return '<section class="home-section"><div class="home-section-head"><h2 class="home-section-title">'+title+'</h2><span class="home-see-all">Voir tout ›</span></div><div class="poster-row">'+cards+'</div></section>';}
-function showHomePage(){content.innerHTML='<section class="home-page"><nav class="home-tabs" aria-label="Découvrir"><button class="home-tab active" type="button">Pour vous</button><button class="home-tab" type="button">Populaires</button><button class="home-tab" type="button">Nouveautés</button></nav><section class="home-hero"><div class="hero-copy"><p class="hero-kicker">Bienvenue sur DramasAfrica</p><h1 class="hero-title">Des histoires qui vous emportent.</h1><p class="hero-description">Découvrez les mini-séries africaines sur DramasAfrica.</p></div></section><section class="home-section"><div class="home-section-head"><h2 class="home-section-title">Nos dramas</h2></div><div class="poster-row" id="home-drama-list"><p class="home-empty-note">Chargement des dramas…</p></div></section></section>';
- const root=document.getElementById("home-drama-list");fetch(SUPABASE_URL+"/rest/v1/stories?select=id,title,synopsis,cover_url,status&status=eq.published&order=created_at.desc",{headers:authHeaders()}).then(r=>{if(!r.ok)throw new Error("Catalogue indisponible");return r.json();}).then(rows=>{root.innerHTML=rows.length?rows.map(x=>'<article class="poster-card" role="button" tabindex="0" data-story="'+x.id+'"><div class="poster-art" style="'+(x.cover_url?'background-image:linear-gradient(0deg,rgba(3,12,25,.55),transparent 65%),url(&quot;'+escapeAdminText(x.cover_url)+'&quot;);background-size:cover;background-position:center;':'')+'"><span class="poster-art-label">'+(x.cover_url?'':'DramasAfrica')+'</span></div><p class="poster-title">'+escapeAdminText(x.title)+'</p><p class="poster-meta">Mini-série</p></article>').join(''):'<p class="home-empty-note">Aucun drama publié pour le moment.</p>';}).catch(()=>{root.innerHTML='<p class="home-empty-note">Impossible de charger le catalogue pour le moment.</p>';});root.addEventListener("click",e=>{const card=e.target.closest("[data-story]");if(card)showDramaDetail(card.dataset.story);});
+function showHomePage(){
+ content.innerHTML='<section class="drama-feed-page"><header class="drama-feed-header"><strong>DRAMAS<span>AFRICA</span></strong><nav><button class="feed-tab active" type="button">Pour vous</button><button class="feed-tab" type="button" data-tab="populaires">Populaires</button></nav></header><div id="drama-feed" class="drama-feed"><p class="home-empty-note">Chargement des vidéos…</p></div></section>';
+ const feed=document.getElementById("drama-feed");
+ Promise.all([
+  fetch(SUPABASE_URL+"/rest/v1/stories?select=id,title,synopsis,cover_url,status&status=eq.published&order=created_at.desc",{headers:authHeaders()}),
+  fetch(SUPABASE_URL+"/rest/v1/episodes?select=id,story_id,episode_number,title,cover_url,duration_seconds&order=episode_number.asc",{headers:authHeaders()}),
+  fetch(SUPABASE_URL+"/rest/v1/media_assets?media_type=eq.video&select=episode_id,file_path",{headers:authHeaders()})
+ ]).then(async responses=>{
+  if(responses.some(r=>!r.ok))throw new Error("Catalogue indisponible");
+  return Promise.all(responses.map(r=>r.json()));
+ }).then(([stories,episodes,media])=>{
+  const videoByEpisode={};media.forEach(m=>{if(m.episode_id&&m.file_path)videoByEpisode[m.episode_id]=m.file_path;});
+  const items=stories.map(story=>{
+   const first=episodes.find(ep=>ep.story_id===story.id);
+   return first?{story,episode:first,url:videoByEpisode[first.id]||""}:null;
+  }).filter(Boolean);
+  if(!items.length){feed.innerHTML='<p class="home-empty-note">Aucune vidéo publiée pour le moment.</p>';return;}
+  feed.innerHTML=items.map((item,index)=>{
+   const poster=item.episode.cover_url||item.story.cover_url||"";
+   return '<article class="drama-feed-item" data-feed-index="'+index+'">'+
+    (item.url?'<video class="drama-feed-video" muted playsinline loop preload="'+(index===0?'auto':'none')+'" poster="'+escapeAdminText(poster)+'"><source src="'+escapeAdminText(item.url)+'" type="video/mp4"></video>':'<div class="drama-feed-poster" style="'+(poster?'background-image:url(&quot;'+escapeAdminText(poster)+'&quot;);':'')+'"></div>')+
+    '<div class="drama-feed-shade"></div><div class="drama-feed-copy"><span class="drama-feed-label">ÉPISODE 1</span><h2>'+escapeAdminText(item.story.title)+'</h2><p>'+escapeAdminText(item.episode.title||"Premier épisode")+'</p><button type="button" class="drama-feed-full" data-full-series="'+escapeAdminText(item.story.id)+'">Voir toute la série <span>›</span></button></div>'+
+    '<div class="drama-feed-actions"><button type="button" class="drama-feed-sound" aria-label="Activer le son">🔇</button><button type="button" class="drama-feed-open" data-full-series="'+escapeAdminText(item.story.id)+'" aria-label="Voir toute la série">＋</button></div></article>';
+  }).join("");
+  feed.querySelectorAll("[data-full-series]").forEach(button=>button.addEventListener("click",()=>showDramaDetail(button.dataset.fullSeries)));
+  feed.querySelectorAll(".drama-feed-sound").forEach(button=>button.addEventListener("click",()=>{
+   const video=button.closest(".drama-feed-item").querySelector("video");if(!video)return;
+   video.muted=!video.muted;button.textContent=video.muted?"🔇":"🔊";
+  }));
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   const video=entry.target.querySelector("video");if(!video)return;
+   if(entry.isIntersecting&&entry.intersectionRatio>=0.65){feed.querySelectorAll("video").forEach(other=>{if(other!==video)other.pause();});video.play().catch(()=>{});}
+   else video.pause();
+  }),{root:feed,threshold:[0,.65,1]});
+  feed.querySelectorAll(".drama-feed-item").forEach(item=>observer.observe(item));
+ }).catch(err=>{feed.innerHTML='<p class="home-empty-note">'+escapeAdminText(err.message||"Impossible de charger le fil vidéo.")+'</p>';});
 }
-
 
 async function showDramaDetail(storyId){
  content.innerHTML='<section class="drama-watch"><div class="drama-watch-loading">Chargement de la mini-série…</div></section>';
