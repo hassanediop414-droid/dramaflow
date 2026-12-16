@@ -101,6 +101,37 @@ main{min-height:calc(100dvh - 140px);background:radial-gradient(ellipse at 50% 0
 .category-tile span:last-child{color:#8fb8e9;font-size:20px}
 .home-empty-note{font-size:11px;color:#8295af;margin:10px 2px 0;line-height:1.5}
 @media(min-width:700px){.home-page{padding-top:24px}.home-hero{min-height:350px;padding:32px}.poster-row{grid-auto-columns:170px}.poster-art{height:235px}.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Expérience de visionnage verticale, inspirée des apps de mini-séries */
+.drama-watch{width:min(100% - 28px,720px);margin:0 auto;padding:10px 0 34px}
+.drama-watch-top{height:42px;display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;font-weight:850;letter-spacing:1px}
+.drama-watch-top>span span{color:var(--blue)}
+.drama-watch-top .back-button{width:36px;height:36px}
+.drama-player-wrap{width:min(100%,440px);aspect-ratio:9/16;margin:0 auto;background:#000;border-radius:17px;overflow:hidden;display:grid;place-items:center;box-shadow:0 14px 38px rgba(0,0,0,.28)}
+.drama-main-video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.drama-player-empty{width:100%;height:100%;display:grid;place-items:center;padding:20px;text-align:center;background-color:#101d30;background-size:cover;background-position:center;color:#fff;font-size:14px;font-weight:700}
+.drama-watch-info{padding:20px 2px 18px}
+.drama-watch-kicker{margin:0 0 7px;color:#8dbcf0;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.drama-watch-title{font-size:23px;line-height:1.2;margin:0 0 9px;font-weight:850}
+.drama-watch-synopsis{font-size:13px;line-height:1.55;color:#b1bfd2;margin:0 0 12px}
+.drama-watch-meta{display:flex;gap:9px;align-items:center;color:#8298b6;font-size:11px}
+.drama-episodes-head{display:flex;justify-content:space-between;align-items:center;margin:4px 1px 12px}
+.drama-episodes-head h2{font-size:19px;margin:0;font-weight:850}
+.drama-episodes-head span{font-size:11px;color:#91a6c1}
+.drama-episode-list{display:grid;gap:9px}
+.drama-episode-card{width:100%;min-height:94px;display:flex;align-items:center;gap:13px;padding:10px;border:1px solid rgba(121,174,240,.16);border-radius:14px;background:linear-gradient(110deg,#122b49,#0d203a);color:var(--text);text-align:left;font:inherit}
+.drama-episode-card.selected{border-color:#79aef0;background:linear-gradient(110deg,#193b62,#102642);box-shadow:inset 3px 0 #79aef0}
+.drama-episode-thumb{width:66px;height:74px;flex:0 0 66px;border-radius:9px;overflow:hidden;background:#203b5b;display:grid;place-items:center}
+.drama-episode-thumb img{width:100%;height:100%;object-fit:cover}
+.drama-thumb-placeholder{color:#b6d7fb;font-size:20px}
+.drama-episode-copy{display:grid;gap:5px;flex:1;min-width:0}
+.drama-episode-copy strong{font-size:13px;font-weight:800}
+.drama-episode-copy>span{font-size:12px;color:#b4c2d5;line-height:1.35}
+.drama-episode-copy small{font-size:10px;color:#8197b4}
+.drama-episode-play{color:#8dbcf0;font-size:19px;padding:0 7px}
+.drama-watch-loading{padding:50px 10px;text-align:center;color:var(--muted)}
+@media(min-width:760px){.drama-watch{padding-top:18px}.drama-watch-info{padding-top:24px}.drama-watch-title{font-size:28px}}
+
 </style>
 </head>
 <body>
@@ -169,8 +200,7 @@ function showHomePage(){content.innerHTML='<section class="home-page"><nav class
 
 
 async function showDramaDetail(storyId){
- content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="drama-detail-back">‹</button><h1 class="subpage-title">Drama</h1></div><p class="home-empty-note">Chargement…</p></section>';
- document.getElementById("drama-detail-back").addEventListener("click",()=>showPage("accueil"));
+ content.innerHTML='<section class="drama-watch"><div class="drama-watch-loading">Chargement de la mini-série…</div></section>';
  try{
   const urls=[
    SUPABASE_URL+"/rest/v1/stories?id=eq."+encodeURIComponent(storyId)+"&status=eq.published&select=id,title,synopsis,cover_url",
@@ -180,17 +210,32 @@ async function showDramaDetail(storyId){
   const responses=await Promise.all(urls.map(url=>fetch(url,{headers:authHeaders()})));
   if(responses.some(r=>!r.ok))throw new Error("Impossible de charger les épisodes.");
   const [stories,episodes,media]=await Promise.all(responses.map(r=>r.json()));
-  if(!stories.length)throw new Error("Ce drama n’est pas encore publié.");
-  const story=stories[0],videoByEpisode={};media.forEach(m=>{if(m.episode_id)videoByEpisode[m.episode_id]=m.file_path;});
-  content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="drama-detail-back">‹</button><h1 class="subpage-title">'+escapeAdminText(story.title)+'</h1></div>'+(story.cover_url?'<img src="'+escapeAdminText(story.cover_url)+'" alt="Couverture" style="width:100%;max-height:420px;object-fit:cover;border-radius:16px;margin:8px 0 16px">':'')+'<p class="subpage-note">'+escapeAdminText(story.synopsis||"Découvrez cette mini-série sur DramasAfrica.")+'</p><h2 class="home-section-title">Épisodes</h2><div id="drama-episode-items"></div><div id="drama-video-player"></div></section>';
+  if(!stories.length)throw new Error("Cette mini-série n’est pas encore publiée.");
+  const story=stories[0],videoByEpisode={};
+  media.forEach(m=>{if(m.episode_id&&m.file_path)videoByEpisode[m.episode_id]=m.file_path;});
+  content.innerHTML='<section class="drama-watch"><div class="drama-watch-top"><button class="back-button" id="drama-detail-back" type="button" aria-label="Retour">‹</button><span>DRAMAS<span>AFRICA</span></span></div><div id="drama-player-wrap" class="drama-player-wrap"></div><div class="drama-watch-info"><p class="drama-watch-kicker">MINI-SÉRIE</p><h1 class="drama-watch-title">'+escapeAdminText(story.title)+'</h1><p class="drama-watch-synopsis">'+escapeAdminText(story.synopsis||"Découvrez cette mini-série sur DramasAfrica.")+'</p><div class="drama-watch-meta"><span>'+episodes.length+' épisode'+(episodes.length>1?'s':'')+'</span><span>•</span><span>Afrique</span></div></div><div class="drama-episodes-head"><h2>Épisodes</h2><span id="drama-current-count"></span></div><div id="drama-episode-items" class="drama-episode-list"></div></section>';
   document.getElementById("drama-detail-back").addEventListener("click",()=>showPage("accueil"));
-  const list=document.getElementById("drama-episode-items"),player=document.getElementById("drama-video-player");
-  if(!episodes.length){list.innerHTML='<p class="home-empty-note">Aucun épisode disponible pour le moment.</p>';return;}
-  list.innerHTML=episodes.map(ep=>'<button type="button" class="category-tile" data-episode="'+ep.id+'" style="width:100%;margin:6px 0;text-align:left;gap:12px">'+(ep.cover_url?'<img src="'+escapeAdminText(ep.cover_url)+'" alt="Miniature" style="width:58px;height:76px;object-fit:cover;border-radius:8px">':'')+'<span style="flex:1">Épisode '+ep.episode_number+' — '+escapeAdminText(ep.title)+'</span><span>▶</span></button>').join("");
-  list.addEventListener("click",e=>{const button=e.target.closest("[data-episode]");if(!button)return;const url=videoByEpisode[button.dataset.episode];if(!url){player.innerHTML='<p class="home-empty-note">La vidéo de cet épisode n’a pas encore été téléversée.</p>';return;}player.innerHTML='<video controls playsinline preload="metadata" style="width:100%;max-height:65vh;margin-top:14px;border-radius:14px;background:#000"><source src="'+escapeAdminText(url)+'" type="video/mp4">Ton navigateur ne peut pas lire cette vidéo.</video>';player.querySelector("video").load();});
- }catch(err){content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="drama-detail-back">‹</button><h1 class="subpage-title">Drama</h1></div><p class="settings-message">'+escapeAdminText(err.message||"Erreur de chargement.")+'</p></section>';document.getElementById("drama-detail-back").addEventListener("click",()=>showPage("accueil"));}
+  const list=document.getElementById("drama-episode-items"),player=document.getElementById("drama-player-wrap"),counter=document.getElementById("drama-current-count");
+  if(!episodes.length){player.innerHTML='<div class="drama-player-empty">Aucun épisode disponible</div>';list.innerHTML='<p class="home-empty-note">Les épisodes seront bientôt disponibles.</p>';return;}
+  function selectEpisode(ep,autoPlay){
+   const url=videoByEpisode[ep.id],poster=ep.cover_url||story.cover_url||"";
+   list.querySelectorAll("[data-episode]").forEach(btn=>btn.classList.toggle("selected",btn.dataset.episode===ep.id));
+   counter.textContent="Épisode "+ep.episode_number+" / "+episodes.length;
+   if(url){
+    player.innerHTML='<video id="drama-main-video" class="drama-main-video" controls playsinline preload="metadata" poster="'+escapeAdminText(poster)+'"><source src="'+escapeAdminText(url)+'" type="video/mp4">Ton navigateur ne peut pas lire cette vidéo.</video>';
+    const video=document.getElementById("drama-main-video");video.load();if(autoPlay){video.play().catch(()=>{});}
+   }else{
+    player.innerHTML='<div class="drama-player-empty" style="'+(poster?'background-image:linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,.15)),url(&quot;'+escapeAdminText(poster)+'&quot;);':'')+'"><span>Vidéo de cet épisode bientôt disponible</span></div>';
+   }
+  }
+  list.innerHTML=episodes.map(ep=>'<button type="button" class="drama-episode-card" data-episode="'+escapeAdminText(ep.id)+'"><span class="drama-episode-thumb">'+(ep.cover_url?'<img src="'+escapeAdminText(ep.cover_url)+'" alt="">':'<span class="drama-thumb-placeholder">▶</span>')+'</span><span class="drama-episode-copy"><strong>Épisode '+ep.episode_number+'</strong><span>'+escapeAdminText(ep.title||"Épisode "+ep.episode_number)+'</span>'+(ep.duration_seconds?'<small>'+Math.floor(ep.duration_seconds/60)+' min</small>':'')+'</span><span class="drama-episode-play">▶</span></button>').join("");
+  list.addEventListener("click",e=>{const button=e.target.closest("[data-episode]");if(!button)return;const ep=episodes.find(item=>item.id===button.dataset.episode);if(ep)selectEpisode(ep,true);});
+  selectEpisode(episodes[0],false);
+ }catch(err){
+  content.innerHTML='<section class="subpage"><div class="subpage-header"><button class="back-button" id="drama-detail-back" type="button">‹</button><h1 class="subpage-title">Mini-série</h1></div><p class="settings-message">'+escapeAdminText(err.message||"Erreur de chargement.")+'</p></section>';
+  document.getElementById("drama-detail-back").addEventListener("click",()=>showPage("accueil"));
+ }
 }
-
 function showCreatorPage(){
  let creatorCode="";
  content.innerHTML='<section class="admin-panel"><div class="subpage-header"><button class="back-button" id="creator-back" type="button" aria-label="Retour">‹</button><h1 class="subpage-title">Ajouter une vidéo</h1></div><p class="subpage-note">Ajoute ton épisode avec son titre et sa miniature.</p><div class="admin-card"><form id="creator-code-form"><label class="admin-field">Code personnel<input class="auth-input" id="creator-code" type="password" inputmode="numeric" autocomplete="off" required placeholder="Ton code secret"></label><button class="settings-primary" id="creator-code-submit" type="submit">Continuer</button><p class="admin-status" id="creator-code-status" role="status"></p></form></div></section>';
