@@ -223,41 +223,26 @@ function updateNavigation(page){document.querySelectorAll(".nav-item").forEach(f
 function posterCard(n,title,genre){return '<article class="poster-card"><div class="poster-art poster-'+n+'"><span class="poster-art-label">DramasAfrica</span></div><p class="poster-title">'+title+'</p><p class="poster-meta">'+genre+'</p></article>';}
 function homeSection(title,cards){return '<section class="home-section"><div class="home-section-head"><h2 class="home-section-title">'+title+'</h2><span class="home-see-all">Voir tout ›</span></div><div class="poster-row">'+cards+'</div></section>';}
 function showHomePage(){
- content.innerHTML='<section class="drama-feed-page"><header class="drama-feed-header"><strong>DRAMAS<span>AFRICA</span></strong><nav><button class="feed-tab active" type="button">Pour vous</button><button class="feed-tab" type="button" data-tab="populaires">Populaires</button></nav></header><div id="drama-feed" class="drama-feed"><p class="home-empty-note">Chargement des vidéos…</p></div></section>';
- const feed=document.getElementById("drama-feed");
+ content.innerHTML='<section class="home-page"><div class="home-section-head"><h1 class="home-section-title">Découvrir les mini-séries</h1></div><p class="home-empty-note">Retrouvez les affiches et ouvrez une série pour regarder ses épisodes.</p><section class="home-section"><div id="home-drama-list" class="poster-row"><p class="home-empty-note">Chargement des affiches…</p></div></section></section>';
+ const list=document.getElementById("home-drama-list");
  Promise.all([
   fetch(SUPABASE_URL+"/rest/v1/stories?select=id,title,synopsis,cover_url,status&status=eq.published&order=created_at.desc",{headers:authHeaders()}),
-  fetch(SUPABASE_URL+"/rest/v1/episodes?select=id,story_id,episode_number,title,cover_url,duration_seconds&order=episode_number.asc",{headers:authHeaders()}),
-  fetch(SUPABASE_URL+"/rest/v1/media_assets?media_type=eq.video&select=episode_id,file_path",{headers:authHeaders()})
+  fetch(SUPABASE_URL+"/rest/v1/episodes?select=id,story_id,episode_number,title,cover_url,duration_seconds&order=episode_number.asc",{headers:authHeaders()})
  ]).then(async responses=>{
   if(responses.some(r=>!r.ok))throw new Error("Catalogue indisponible");
   return Promise.all(responses.map(r=>r.json()));
- }).then(([stories,episodes,media])=>{
-  const videoByEpisode={};media.forEach(m=>{if(m.episode_id&&m.file_path)videoByEpisode[m.episode_id]=m.file_path;});
-  const items=stories.map(story=>{
+ }).then(([stories,episodes])=>{
+  if(!stories.length){list.innerHTML='<p class="home-empty-note">Aucune mini-série publiée pour le moment.</p>';return;}
+  list.innerHTML=stories.map((story,index)=>{
    const first=episodes.find(ep=>ep.story_id===story.id);
-   return first?{story,episode:first,url:videoByEpisode[first.id]||""}:null;
-  }).filter(Boolean);
-  if(!items.length){feed.innerHTML='<p class="home-empty-note">Aucune vidéo publiée pour le moment.</p>';return;}
-  feed.innerHTML=items.map((item,index)=>{
-   const poster=item.episode.cover_url||item.story.cover_url||"";
-   return '<article class="drama-feed-item" data-feed-index="'+index+'">'+
-    (item.url?'<video class="drama-feed-video" muted playsinline loop preload="'+(index===0?'auto':'none')+'" poster="'+escapeAdminText(poster)+'"><source src="'+escapeAdminText(item.url)+'" type="video/mp4"></video>':'<div class="drama-feed-poster" style="'+(poster?'background-image:url(&quot;'+escapeAdminText(poster)+'&quot;);':'')+'"></div>')+
-    '<div class="drama-feed-shade"></div><div class="drama-feed-copy"><span class="drama-feed-label">ÉPISODE 1</span><h2>'+escapeAdminText(item.story.title)+'</h2><p>'+escapeAdminText(item.episode.title||"Premier épisode")+'</p><button type="button" class="drama-feed-full" data-full-series="'+escapeAdminText(item.story.id)+'">Voir toute la série <span>›</span></button></div>'+
-    '<div class="drama-feed-actions"><button type="button" class="drama-feed-sound" aria-label="Activer le son">🔇</button><button type="button" class="drama-feed-open" data-full-series="'+escapeAdminText(item.story.id)+'" aria-label="Voir toute la série">＋</button></div></article>';
+   const poster=story.cover_url||(first&&first.cover_url)||"";
+   const art=poster
+    ? '<div class="poster-art" style="padding:0;background-image:url(&quot;'+escapeAdminText(poster)+'&quot;);background-size:cover;background-position:center"><span class="poster-art-label">MINI-SÉRIE</span></div>'
+    : '<div class="poster-art poster-'+((index%6)+1)+'"><span class="poster-art-label">MINI-SÉRIE</span></div>';
+   return '<button type="button" class="poster-card" data-open-story="'+escapeAdminText(story.id)+'" style="border:0;padding:0;background:none;color:inherit;text-align:left;cursor:pointer">'+art+'<div class="poster-title">'+escapeAdminText(story.title)+'</div><p class="poster-meta">'+(first?'Épisode 1 disponible':'Bientôt disponible')+'</p></button>';
   }).join("");
-  feed.querySelectorAll("[data-full-series]").forEach(button=>button.addEventListener("click",()=>showDramaDetail(button.dataset.fullSeries)));
-  feed.querySelectorAll(".drama-feed-sound").forEach(button=>button.addEventListener("click",()=>{
-   const video=button.closest(".drama-feed-item").querySelector("video");if(!video)return;
-   video.muted=!video.muted;button.textContent=video.muted?"🔇":"🔊";
-  }));
-  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-   const video=entry.target.querySelector("video");if(!video)return;
-   if(entry.isIntersecting&&entry.intersectionRatio>=0.65){feed.querySelectorAll("video").forEach(other=>{if(other!==video)other.pause();});video.play().catch(()=>{});}
-   else video.pause();
-  }),{root:feed,threshold:[0,.65,1]});
-  feed.querySelectorAll(".drama-feed-item").forEach(item=>observer.observe(item));
- }).catch(err=>{feed.innerHTML='<p class="home-empty-note">'+escapeAdminText(err.message||"Impossible de charger le fil vidéo.")+'</p>';});
+  list.querySelectorAll("[data-open-story]").forEach(button=>button.addEventListener("click",()=>showDramaDetail(button.dataset.openStory)));
+ }).catch(err=>{list.innerHTML='<p class="home-empty-note">'+escapeAdminText(err.message||"Impossible de charger les affiches.")+'</p>';});
 }
 
 async function showDramaDetail(storyId){
