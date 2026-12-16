@@ -132,6 +132,10 @@ main{min-height:calc(100dvh - 140px);background:radial-gradient(ellipse at 50% 0
 .drama-watch-loading{padding:50px 10px;text-align:center;color:var(--muted)}
 @media(min-width:760px){.drama-watch{padding-top:18px}.drama-watch-info{padding-top:24px}.drama-watch-title{font-size:28px}}
 
+
+.drama-player-wrap{touch-action:pan-x;overscroll-behavior:contain}
+.drama-main-video{touch-action:pan-x}
+
 </style>
 </head>
 <body>
@@ -217,17 +221,32 @@ async function showDramaDetail(storyId){
   document.getElementById("drama-detail-back").addEventListener("click",()=>showPage("accueil"));
   const list=document.getElementById("drama-episode-items"),player=document.getElementById("drama-player-wrap"),counter=document.getElementById("drama-current-count");
   if(!episodes.length){player.innerHTML='<div class="drama-player-empty">Aucun épisode disponible</div>';list.innerHTML='<p class="home-empty-note">Les épisodes seront bientôt disponibles.</p>';return;}
+  let currentIndex=0;
   function selectEpisode(ep,autoPlay){
+   currentIndex=episodes.findIndex(item=>item.id===ep.id);
    const url=videoByEpisode[ep.id],poster=ep.cover_url||story.cover_url||"";
    list.querySelectorAll("[data-episode]").forEach(btn=>btn.classList.toggle("selected",btn.dataset.episode===ep.id));
    counter.textContent="Épisode "+ep.episode_number+" / "+episodes.length;
    if(url){
     player.innerHTML='<video id="drama-main-video" class="drama-main-video" controls playsinline preload="metadata" poster="'+escapeAdminText(poster)+'"><source src="'+escapeAdminText(url)+'" type="video/mp4">Ton navigateur ne peut pas lire cette vidéo.</video>';
-    const video=document.getElementById("drama-main-video");video.load();if(autoPlay){video.play().catch(()=>{});}
+    const video=document.getElementById("drama-main-video");video.load();
+    video.addEventListener("ended",()=>{if(currentIndex<episodes.length-1)selectEpisode(episodes[currentIndex+1],true);});
+    if(autoPlay){video.play().catch(()=>{});}
    }else{
     player.innerHTML='<div class="drama-player-empty" style="'+(poster?'background-image:linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,.15)),url(&quot;'+escapeAdminText(poster)+'&quot;);':'')+'"><span>Vidéo de cet épisode bientôt disponible</span></div>';
    }
+   const active=list.querySelector('[data-episode="'+ep.id+'"]');if(active)active.scrollIntoView({block:"nearest",behavior:"smooth"});
   }
+  let touchStartY=0,touchStartX=0;
+  player.addEventListener("touchstart",e=>{if(!e.touches.length)return;touchStartY=e.touches[0].clientY;touchStartX=e.touches[0].clientX;},{passive:true});
+  player.addEventListener("touchend",e=>{
+   if(!e.changedTouches.length)return;
+   const dy=e.changedTouches[0].clientY-touchStartY,dx=e.changedTouches[0].clientX-touchStartX;
+   if(Math.abs(dy)<55||Math.abs(dy)<Math.abs(dx)*1.25)return;
+   if(dy<0&&currentIndex<episodes.length-1)selectEpisode(episodes[currentIndex+1],true);
+   else if(dy>0&&currentIndex>0)selectEpisode(episodes[currentIndex-1],true);
+  },{passive:true});
+
   list.innerHTML=episodes.map(ep=>'<button type="button" class="drama-episode-card" data-episode="'+escapeAdminText(ep.id)+'"><span class="drama-episode-thumb">'+(ep.cover_url?'<img src="'+escapeAdminText(ep.cover_url)+'" alt="">':'<span class="drama-thumb-placeholder">▶</span>')+'</span><span class="drama-episode-copy"><strong>Épisode '+ep.episode_number+'</strong><span>'+escapeAdminText(ep.title||"Épisode "+ep.episode_number)+'</span>'+(ep.duration_seconds?'<small>'+Math.floor(ep.duration_seconds/60)+' min</small>':'')+'</span><span class="drama-episode-play">▶</span></button>').join("");
   list.addEventListener("click",e=>{const button=e.target.closest("[data-episode]");if(!button)return;const ep=episodes.find(item=>item.id===button.dataset.episode);if(ep)selectEpisode(ep,true);});
   selectEpisode(episodes[0],false);
